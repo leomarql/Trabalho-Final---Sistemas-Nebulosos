@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from ..nucleo import defuzzificacao as dfz
 from ..nucleo.operadores import S_NORMAS, T_NORMAS
-from ..nucleo.sistemas import AGREGACOES, IMPLICACOES
+from ..nucleo.sistemas import AGREGACOES
 from .formato import num
 
 NIVEIS = ("iniciante", "avançado")

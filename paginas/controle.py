@@ -1,4 +1,5 @@
-import numpy as np
+import json
+
 import pandas as pd
 import streamlit as st
 
@@ -7,9 +8,13 @@ from tutor_fuzzy.controle import plantas
 from tutor_fuzzy.controle.simulacao import degraus, indices, simular
 from tutor_fuzzy.explicacao import explicar_mamdani
 from tutor_fuzzy.explicacao.formato import num
+from tutor_fuzzy.llm import prompts
+from tutor_fuzzy.llm.provedores import ProvedorOffline
 from tutor_fuzzy.ui import graficos as gr
+from tutor_fuzzy.ui.ia import explicar_rastro, ia_da_pagina
 
 st.title("Simulador de controle nebuloso")
+provedor, nivel_ia = ia_da_pagina()
 st.markdown("Compare um controlador nebuloso com controladores clássicos e veja, instante por "
             "instante, quais regras estão agindo e por quê.")
 
@@ -103,6 +108,28 @@ if k < len(fuzzy.rastros):
                     + ("Como ele é incremental, isso é somado à ação anterior depois de "
                        "multiplicado por ks." if controladores[0].incremental else
                        "Multiplicada por ks, ela é a própria ação de controle."))
+    # ---------------------------------------------------------------- explicação pela IA
+    dados = {"processo": nome_planta, "controlador": d["sistema"],
+             "ganhos": {"ke": ke, "ks": ks, **({"kd": kd} if nome_planta == "Tanque de nível" else {})},
+             "instante": round(float(tk), 3), "erro": round(float(e_k), 3),
+             "acao_aplicada": round(float(u_k), 3),
+             "incremental": bool(controladores[0].incremental), "inferencia_no_instante": d,
+             "indices_de_desempenho": linhas}
+    chave_exp = (nome_planta, json.dumps(dados, sort_keys=True, default=str), provedor.nome, nivel_ia)
+    if isinstance(provedor, ProvedorOffline):
+        st.caption("Para uma explicação deste instante escrita pela IA, configure um modelo de "
+                   "linguagem na barra lateral.")
+    elif st.button(f"Explicar este instante com {provedor.nome}"):
+        with st.container(border=True):
+            texto = explicar_rastro(provedor, dados, nivel_ia, pedido=prompts.pedido_explicacao_controle(dados),
+                                    origem="Simulador de controle",
+                                    descricao=f"Explicar o instante {num(tk)} da simulação ({nome_planta})")
+        if texto:
+            st.session_state["exp_ia_controle"] = (chave_exp, texto)
+    elif st.session_state.get("exp_ia_controle", (None,))[0] == chave_exp:
+        with st.container(border=True):
+            st.markdown(st.session_state["exp_ia_controle"][1])
+
     if nome_planta == "Tanque de nível":
         with st.expander("Tabela de regras do controlador"):
             tab = pd.DataFrame(

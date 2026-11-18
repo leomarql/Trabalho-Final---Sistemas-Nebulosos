@@ -14,6 +14,7 @@ PAGINAS = {
     "gerador": st.Page("paginas/gerador.py", title="Gerador de exemplos", icon="✨"),
     "quiz": st.Page("paginas/quiz.py", title="Quiz e aplicações", icon="📝"),
     "tutor": st.Page("paginas/tutor.py", title="Tutor (chat)", icon="💬"),
+    "validacao": st.Page("paginas/validacao.py", title="Validação da IA", icon="🔎"),
 }
 
 pagina = st.navigation(list(PAGINAS.values()))

@@ -35,13 +35,15 @@ Para rodar: `pip install -r requirements-dev.txt` e depois `pytest`.
 | 16 | Controlador do EC3 em 41 valores de erro | código do EC3 | diferença < 1e-9 | `test_sistemas.py` |
 | 17 | Sugeno de 1ª ordem com 2 regras (x = 5) | conta à mão | y = 5,25 | `test_sistemas.py` |
 | 18 | Climatização Sugeno (27 °C; 60 %) | conta à mão | y = 50,2 / 0,7 = 71,71 | `test_sistemas.py` |
-| 19a | Simulação do EC3: IAE dos controladores integral (ke 0,1; ks 0,1) e P (ke 0,5; ks 0,3 e 0,5) | `ec3/resultados/parte2_resultados.json` | 188,627; 375,232; 571,390 | `test_controle.py` |
-| 19b | Tanque: nível de equilíbrio e ganho estático do processo do EC3 | modelo físico, y = 20(u − u³) | h = (q·u/c)² | `test_controle.py` |
-| 19c | Gerador: sistemas da IA com erro são rejeitados e os erros voltam ao modelo | caso construído | 2 tentativas, a 1ª rejeitada | `test_gerador.py` |
-| 19 | Explicações offline citam só números calculados | verificador | nenhum número sem respaldo | `test_explicacao.py` |
-| 20 | Quiz: resposta de cada questão sorteada (12 geradores × 150 sementes) refeita por fórmula direta, sem o núcleo; α-corte conferido com o α-corte numérico | fórmulas dos slides | diferença ≤ 10⁻⁹ (α-corte ≤ 0,002) | `test_quiz.py` |
-| 20b | Quiz: a explicação de cada questão cita a resposta e só números da própria questão; a correção aceita a resposta em duas casas e rejeita erro de 0,05 | verificador | nenhum número sem respaldo | `test_quiz.py` |
-| 20 | Verificador pega números inventados | caso construído | aponta "0,97" e "21,3" | `test_explicacao.py` |
+| 19 | Simulação do EC3: IAE dos controladores integral (ke 0,1; ks 0,1) e P (ke 0,5; ks 0,3 e 0,5) | `ec3/resultados/parte2_resultados.json` | 188,627; 375,232; 571,390 | `test_controle.py` |
+| 20 | Tanque: nível de equilíbrio e ganho estático do processo do EC3 | modelo físico, y = 20(u − u³) | h = (q·u/c)² | `test_controle.py` |
+| 21 | Gerador: sistemas da IA com erro são rejeitados e os erros voltam ao modelo | caso construído | 2 tentativas, a 1ª rejeitada | `test_gerador.py` |
+| 22 | Explicações offline citam só números calculados | verificador | nenhum número sem respaldo | `test_explicacao.py` |
+| 23 | Quiz: resposta de cada questão sorteada (12 geradores × 150 sementes) refeita por fórmula direta, sem o núcleo; α-corte conferido com o α-corte numérico | fórmulas dos slides | diferença ≤ 10⁻⁹ (α-corte ≤ 0,002) | `test_quiz.py` |
+| 24 | Quiz: a explicação de cada questão cita a resposta e só números da própria questão; a correção aceita a resposta em duas casas e rejeita erro de 0,05 | verificador | nenhum número sem respaldo | `test_quiz.py` |
+| 25 | Verificador pega números inventados | caso construído | aponta "0,97" e "21,3" | `test_explicacao.py` |
+| 26 | Os 8 checkpoints da página Validação da IA, rodados pelo próprio app | casos 1, 9, 11, 13, 15, 17, 18 e 19 | todos conferem | `test_checkpoints_app.py` |
+| 27 | Respostas da IA entram no registro de validação; respostas offline não entram | caso construído | origem, modelo e pedido registrados | `test_chat.py`, `test_validacao.py` |
 
 ## Referências das aplicações reais
 
@@ -68,7 +70,7 @@ Conferidas em 18/11/2026. Cada cartão da página tem o link para a fonte.
 
 ## Validação humana (a fazer pelo autor)
 
-Além dos testes, o enunciado pede comparar o que a IA diz com fontes acadêmicas. Sugestão de
-registro para o relatório: para 5 a 10 explicações geradas pelo modelo de linguagem, anotar
-o trecho, a fonte consultada (Jang, slides do prof. Walmir), se estava correto e o que foi
-corrigido.
+Além dos testes, o enunciado pede comparar o que a IA diz com fontes acadêmicas. A página
+**Validação da IA** guarda cada resposta de um modelo de linguagem da sessão. Para 5 a 10
+delas, anote a fonte consultada (Jang, slides do prof. Walmir), o veredito e o que foi
+corrigido, e baixe o CSV para o relatório.

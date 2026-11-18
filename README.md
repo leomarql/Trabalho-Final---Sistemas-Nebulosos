@@ -29,10 +29,11 @@ pytest
 |---|---|
 | Conjuntos nebulosos: funções de pertinência, clássico x nebuloso, α-cortes, t-normas, s-normas, complementos, modificadores | pronto |
 | Inferência passo a passo: Mamdani e Sugeno, com explicação de cada passo, superfície de controle e explicação por IA | pronto |
-| Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante | pronto |
+| Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante e explicação do instante pela IA | pronto |
 | Gerador de exemplos: a IA propõe um sistema em JSON, o programa valida, devolve os erros para correção e executa | pronto |
 | Tutor (chat) com provedor trocável (offline, Claude, Gemini, OpenAI) e base de conhecimento conferida; também como chat flutuante em todas as páginas (fica aberto até ser minimizado), com a resposta gerada em segundo plano | pronto |
 | Quiz com valores sorteados e correção explicada; aplicações reais ligadas aos módulos | pronto |
+| Validação da IA: checkpoints rodados pelo app e registro das respostas da IA para conferência com o livro e os slides (CSV) | pronto |
 | Jogo: desafio de projetar um controlador nebuloso | em construção |
 
 ### Modelo de linguagem
@@ -60,7 +61,8 @@ tutor_fuzzy/quiz/           questões sorteadas, banco conceitual e aplicações
 tutor_fuzzy/controle/       plantas, controladores (nebuloso, PI, liga-desliga) e simulação
 tutor_fuzzy/explicacao/     textos offline e verificador de números
 tutor_fuzzy/llm/            provedores, prompts, base de conhecimento e gerador de exemplos
-tutor_fuzzy/ui/             gráficos Plotly e configuração da IA
+tutor_fuzzy/checkpoints.py  checkpoints rodados pela página Validação da IA
+tutor_fuzzy/ui/             gráficos Plotly, configuração da IA, chat e registro de validação
 tests/                      checkpoints de precisão (ver docs/checkpoints.md)
 ```
 
@@ -68,7 +70,8 @@ tests/                      checkpoints de precisão (ver docs/checkpoints.md)
 
 Os resultados são conferidos contra exemplos resolvidos à mão, o exercício de inferência dos
 slides da disciplina, resultados analíticos, o código do EC3 e o scikit-fuzzy. A lista
-completa está em [docs/checkpoints.md](docs/checkpoints.md).
+completa está em [docs/checkpoints.md](docs/checkpoints.md), e o mapa de cada exigência do
+enunciado para o app está em [docs/projeto.md](docs/projeto.md).
 
 As definições seguem os slides do prof. Walmir Caminhas e o livro-texto (Jang, Sun e Mizutani,
 *Neuro-Fuzzy and Soft Computing*). A ordem dos parâmetros das funções de pertinência é a do

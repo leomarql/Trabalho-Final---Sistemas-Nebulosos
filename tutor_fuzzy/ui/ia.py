@@ -1,15 +1,14 @@
 """Configuração do modelo de linguagem (barra lateral) e explicação verificada."""
 from __future__ import annotations
 
-import os
 
 import streamlit as st
 
 from ..explicacao.verificacao import numeros_sem_respaldo
 from ..llm import prompts
-from ..llm.conhecimento import buscar
 from ..llm.provedores import (MODELOS_PADRAO, OPCOES_MODELOS, PROVEDORES, ErroProvedor, ProvedorGemini,
-                              chave_do_ambiente, criar)
+                              ProvedorOffline, chave_do_ambiente, criar)
+from . import registro
 
 
 def _segredo(nome_var: str | None) -> str | None:
@@ -117,15 +116,23 @@ def mostrar_verificacao(texto: str, *referencias):
     return faltando
 
 
-def explicar_rastro(provedor, rastro: dict, nivel: str, *referencias):
-    """Pede ao LLM a explicação de um cálculo e mostra o texto com a verificação."""
+def explicar_rastro(provedor, rastro: dict, nivel: str, *referencias, pedido: str | None = None,
+                    origem: str = "Inferência passo a passo", descricao: str = ""):
+    """Pede ao LLM a explicação de um cálculo, mostra o texto com a verificação e o guarda no
+    registro de validação."""
     avisos_na_tela(provedor)
     try:
-        texto = st.write_stream(provedor.responder(prompts.sistema(nivel),
-                                                   [{"role": "user",
-                                                     "content": prompts.pedido_explicacao(rastro)}]))
+        texto = st.write_stream(provedor.responder(prompts.sistema(nivel), [{
+            "role": "user", "content": pedido or prompts.pedido_explicacao(rastro)}]))
     except ErroProvedor as e:
         st.error(f"Não foi possível usar o modelo de linguagem: {e}")
         return None
-    mostrar_verificacao(texto, rastro, *referencias)
+    faltando = mostrar_verificacao(texto, rastro, *referencias)
+    if not isinstance(provedor, ProvedorOffline):
+        registro.anotar(origem, descricao or f"Explicar o resultado de {rastro.get('sistema', 'um cálculo')}",
+                        texto, modelo_de(provedor), faltando)
     return texto
+
+
+def modelo_de(provedor) -> str:
+    return getattr(provedor, "modelo_usado", None) or getattr(provedor, "modelo", "") or provedor.nome

@@ -1,7 +1,6 @@
 """Gráficos Plotly usados pelas páginas. Cores categóricas em ordem fixa."""
 from __future__ import annotations
 
-import numpy as np
 import plotly.graph_objects as go
 
 CORES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
