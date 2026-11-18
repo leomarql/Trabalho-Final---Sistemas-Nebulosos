@@ -1,0 +1,38 @@
+"""Página inicial."""
+import streamlit as st
+
+st.title("Tutor Fuzzy")
+st.markdown(
+    "#### Sistemas nebulosos explicados com IA generativa\n"
+    "Recurso educacional do trabalho final de **Sistemas Nebulosos (UFMG)**.")
+
+st.markdown("""
+**Como funciona.** O programa faz todas as contas (pertinência, operadores, inferência e
+defuzzificação) e mostra cada passo. As explicações em texto só usam os números que o
+programa calculou, e um verificador automático confere se nenhum número foi inventado.
+Isso vale tanto para o modo offline quanto para o modo com modelo de linguagem.
+""")
+
+c1, c2 = st.columns(2)
+with c1:
+    st.subheader("Módulos")
+    st.page_link("paginas/conjuntos.py", label="Conjuntos nebulosos", icon="📈")
+    st.caption("Funções de pertinência, clássico x nebuloso, α-cortes, t-normas, s-normas, "
+               "complementos e modificadores.")
+    st.page_link("paginas/inferencia.py", label="Inferência passo a passo", icon="🧮")
+    st.caption("Mamdani e Sugeno: fuzzificação, disparo das regras, implicação, agregação e "
+               "defuzzificação, com explicação de cada passo.")
+with c2:
+    st.subheader("Em construção")
+    st.markdown("""
+- Simulador de controle nebuloso (controlador do EC3)
+- Tutor (chat) com modelo de linguagem trocável
+- Gerador de exemplos validado pelo programa
+- Quiz e aplicações reais
+- Jogo: desafio de projetar um controlador
+""")
+
+st.divider()
+st.caption("Os resultados numéricos são conferidos por testes automáticos contra exemplos "
+           "resolvidos à mão, o exercício dos slides da disciplina e o scikit-fuzzy. "
+           "Veja `docs/checkpoints.md` no repositório.")
