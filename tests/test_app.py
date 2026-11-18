@@ -45,3 +45,26 @@ def test_gerador_offline():
     at.button[0].click().run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("Irrigação" in m.value for m in at.subheader)
+
+
+def test_quiz_corrige():
+    from tutor_fuzzy.quiz.questoes import GERADORES, montar_quiz
+    # pelo app.py, porque a página usa st.page_link para as outras páginas
+    at = AppTest.from_file(PAGINAS[0], default_timeout=60)
+    at.switch_page("paginas/quiz.py").run()
+    assert not at.exception, [e.value for e in at.exception]
+    questoes = montar_quiz(list(GERADORES), 6, 2026, True)
+    # responde certo nas numéricas e na primeira opção nas de escolha
+    numericas = [q for q in questoes if q.tipo == "numero"]
+    for caixa, q in zip(at.text_input, numericas):
+        caixa.set_value(f"{q.resposta:.2f}".replace(".", ","))
+    escolhas = [q for q in questoes if q.tipo == "escolha"]
+    radios = [r for r in at.radio if str(r.key).startswith("r_")]
+    assert len(radios) == len(escolhas)
+    for r, q in zip(radios, escolhas):
+        r.set_value(q.opcoes[0])
+    at.button[1].click().run()  # 0 = Novo quiz, 1 = Corrigir (form)
+    assert not at.exception, [e.value for e in at.exception]
+    acertos_esperados = len(numericas) + sum(q.resposta == 0 for q in questoes if q.tipo == "escolha")
+    assert any(m.value.startswith(f"{acertos_esperados} de 6 certas") for m in at.subheader)
+    assert any("Metrô de Sendai" in m.value for m in at.subheader)  # aba de aplicações

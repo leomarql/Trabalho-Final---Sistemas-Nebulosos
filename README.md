@@ -32,7 +32,7 @@ pytest
 | Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante | pronto |
 | Gerador de exemplos: a IA propõe um sistema em JSON, o programa valida, devolve os erros para correção e executa | pronto |
 | Tutor (chat) com provedor trocável (offline, Claude, Gemini, OpenAI) e base de conhecimento conferida | pronto |
-| Quiz e aplicações reais | em construção |
+| Quiz com valores sorteados e correção explicada; aplicações reais ligadas aos módulos | pronto |
 | Jogo: desafio de projetar um controlador nebuloso | em construção |
 
 ### Modelo de linguagem
@@ -56,6 +56,7 @@ tutor_fuzzy/nucleo/         cálculo (sem interface e sem LLM)
   sistemas.py               Mamdani e Sugeno com rastro completo do cálculo
   serializacao.py           sistema <-> JSON, com validação
   exemplos.py               gorjeta, climatização, controlador do EC3, Sugeno didático
+tutor_fuzzy/quiz/           questões sorteadas, banco conceitual e aplicações reais
 tutor_fuzzy/controle/       plantas, controladores (nebuloso, PI, liga-desliga) e simulação
 tutor_fuzzy/explicacao/     textos offline e verificador de números
 tutor_fuzzy/llm/            provedores, prompts, base de conhecimento e gerador de exemplos

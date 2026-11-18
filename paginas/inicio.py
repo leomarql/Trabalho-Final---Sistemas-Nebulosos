@@ -27,12 +27,14 @@ with c1:
                "ativas em cada instante.")
     st.page_link("paginas/gerador.py", label="Gerador de exemplos", icon="✨")
     st.caption("A IA propõe um sistema nebuloso para um tema; o programa valida e executa.")
+    st.page_link("paginas/quiz.py", label="Quiz e aplicações reais", icon="📝")
+    st.caption("Questões com valores sorteados e correção explicada passo a passo, e onde a lógica "
+               "nebulosa já foi usada de verdade.")
     st.page_link("paginas/tutor.py", label="Tutor (chat)", icon="💬")
     st.caption("Tire dúvidas. Funciona offline ou com Claude, Gemini ou OpenAI.")
 with c2:
     st.subheader("Em construção")
     st.markdown("""
-- Quiz e aplicações reais
 - Jogo: desafio de projetar um controlador
 """)
 

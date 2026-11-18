@@ -39,6 +39,8 @@ Para rodar: `pip install -r requirements-dev.txt` e depois `pytest`.
 | 19b | Tanque: nível de equilíbrio e ganho estático do processo do EC3 | modelo físico, y = 20(u − u³) | h = (q·u/c)² | `test_controle.py` |
 | 19c | Gerador: sistemas da IA com erro são rejeitados e os erros voltam ao modelo | caso construído | 2 tentativas, a 1ª rejeitada | `test_gerador.py` |
 | 19 | Explicações offline citam só números calculados | verificador | nenhum número sem respaldo | `test_explicacao.py` |
+| 20 | Quiz: resposta de cada questão sorteada (12 geradores × 150 sementes) refeita por fórmula direta, sem o núcleo; α-corte conferido com o α-corte numérico | fórmulas dos slides | diferença ≤ 10⁻⁹ (α-corte ≤ 0,002) | `test_quiz.py` |
+| 20b | Quiz: a explicação de cada questão cita a resposta e só números da própria questão; a correção aceita a resposta em duas casas e rejeita erro de 0,05 | verificador | nenhum número sem respaldo | `test_quiz.py` |
 | 20 | Verificador pega números inventados | caso construído | aponta "0,97" e "21,3" | `test_explicacao.py` |
 
 ## Diferenças conhecidas em relação ao MATLAB

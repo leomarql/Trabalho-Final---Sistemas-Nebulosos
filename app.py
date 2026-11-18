@@ -9,6 +9,7 @@ PAGINAS = {
     "inferencia": st.Page("paginas/inferencia.py", title="Inferência passo a passo", icon="🧮"),
     "controle": st.Page("paginas/controle.py", title="Simulador de controle", icon="🎛️"),
     "gerador": st.Page("paginas/gerador.py", title="Gerador de exemplos", icon="✨"),
+    "quiz": st.Page("paginas/quiz.py", title="Quiz e aplicações", icon="📝"),
     "tutor": st.Page("paginas/tutor.py", title="Tutor (chat)", icon="💬"),
 }
 

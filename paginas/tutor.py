@@ -29,7 +29,7 @@ if not st.session_state.chat:
     st.markdown("Pergunte qualquer coisa sobre conjuntos nebulosos, inferência ou controle. Algumas ideias:")
     cols = st.columns(len(SUGESTOES))
     for c, s in zip(cols, SUGESTOES):
-        if c.button(s, use_container_width=True):
+        if c.button(s, width="stretch"):
             st.session_state.pergunta_sugerida = s
             st.rerun()
 

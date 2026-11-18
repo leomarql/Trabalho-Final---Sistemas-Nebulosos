@@ -58,3 +58,12 @@ def pedido_explicacao(rastro: dict) -> str:
               "do sistema '" + str(rastro.get("sistema", "")) + "'. Diga por que as regras ativas "
               "dispararam e o que o resultado significa no problema. Use somente os números do "
               "bloco <calculo>.")
+
+
+def pedido_correcao(enunciado: str, resposta_aluno: str, dados: dict, explicacao: str) -> str:
+    """Pede ao modelo que comente o erro do aluno numa questão do quiz."""
+    return (bloco_calculo({"questao": enunciado, "resposta_do_aluno": resposta_aluno,
+                           "dados_calculados": dados, "resolucao_do_programa": explicacao})
+            + "O aluno errou esta questão do quiz. Explique a resolução em poucas frases, aponte o "
+              "erro mais provável que leva à resposta dele e dê uma dica para não repetir. Use somente "
+              "os números do bloco <calculo>.")

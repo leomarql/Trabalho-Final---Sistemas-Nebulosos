@@ -24,7 +24,7 @@ c1, c2, c3 = st.columns([3, 1, 1])
 tema = c1.text_input("Tema", "controle de irrigação de uma estufa")
 tipo = c2.radio("Modelo", ["mamdani", "sugeno"], format_func=str.capitalize, horizontal=True)
 c3.write("")
-if c3.button("Gerar", type="primary", use_container_width=True):
+if c3.button("Gerar", type="primary", width="stretch"):
     with st.spinner("Gerando e validando..."):
         try:
             st.session_state["geracao"] = gerar(provedor, tema, tipo)
