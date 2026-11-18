@@ -68,3 +68,19 @@ def test_quiz_corrige():
     acertos_esperados = len(numericas) + sum(q.resposta == 0 for q in questoes if q.tipo == "escolha")
     assert any(m.value.startswith(f"{acertos_esperados} de 6 certas") for m in at.subheader)
     assert any("Metrô de Sendai" in m.value for m in at.subheader)  # aba de aplicações
+
+
+def test_campo_modelo_e_uma_lista(monkeypatch):
+    from tutor_fuzzy.llm import provedores
+    monkeypatch.setattr(provedores.ProvedorGemini, "modelos_disponiveis",
+                        lambda self, client=None: ["gemini-3.8-flash", "gemini-9-pro"])
+    at = AppTest.from_file(PAGINAS[4], default_timeout=60)
+    at.session_state["ia_provedor"] = "gemini"
+    at.run()
+    at.text_input(key="ia_chave_gemini").set_value("chave-de-teste").run()
+    sel = at.selectbox(key="ia_modelo_sel_gemini")
+    assert sel.value == "gemini-3.8-flash"
+    assert "gemini-9-pro" in sel.options and "Outro (digitar o nome)" in sel.options
+    sel.set_value("Outro (digitar o nome)").run()
+    assert not at.exception
+    assert at.text_input(key="ia_modelo_outro_gemini") is not None

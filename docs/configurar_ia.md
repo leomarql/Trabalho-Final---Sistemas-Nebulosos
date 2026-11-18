@@ -61,7 +61,10 @@ estiver liberado para a sua chave, o app tenta sozinho `gemini-3.6-flash` e depo
 modelo está sobrecarregado (erro 503) ou que o limite gratuito acabou (erro 429): o app espera um
 pouco, tenta de novo e passa para o próximo modelo. Só se todos falharem é que a resposta vem do
 modo offline, com um aviso em português. Se nenhum funcionar, a mensagem de erro lista os
-modelos que a sua chave pode usar; escreva um deles no campo **Modelo** da barra lateral.
+modelos que a sua chave pode usar. O campo **Modelo** da barra lateral é uma lista: o padrão já vem
+escolhido, os modelos liberados para a sua chave aparecem nela, e a opção "Outro" deixa digitar um
+nome. Cada chamada tem um limite de 30 s sem resposta e a pergunta inteira, de 75 s; passou disso,
+o app avisa e responde pelo modo offline.
 
 Os modelos 2.5 (por exemplo `gemini-2.5-flash`) só atendem quem já os usava antes, e o apelido
 `gemini-flash-latest` nem sempre funciona com chaves novas. Por isso não são o padrão.

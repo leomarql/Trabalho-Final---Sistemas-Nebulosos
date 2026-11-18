@@ -222,6 +222,7 @@ def test_verificador_ignora_secoes_e_fontes():
              "*Fonte: Slides Relação e Inferência Nebulosa; Jang, seção 4.4.*")
     assert numeros_sem_respaldo(texto, {}) == []
     assert numeros_sem_respaldo("Na seção 4.3 a saída vale 0,73.", {"y": 0.5}) == ["0,73"]
+    assert numeros_sem_respaldo("Resposta do gemini-3.5-flash-lite e do claude-opus-5-5.", {}) == []
 
 
 def test_offline_com_fonte_passa_no_verificador():
@@ -234,3 +235,67 @@ def test_tutor_sabe_descrever_o_app():
     assert buscar("como funciona esse site? Me diga um resumo de cada funcionalidade")[0].titulo \
         == "O app Tutor Fuzzy e suas páginas"
     assert "Simulador de controle" in prompts.sistema()
+
+
+class _ErroTempo(Exception):
+    """Imita o httpx.ReadTimeout."""
+
+
+_ErroTempo.__name__ = "ReadTimeout"
+
+
+def test_gemini_tempo_esgotado_passa_para_o_proximo_modelo_sem_repetir(monkeypatch):
+    avisos = []
+    cli = _ClienteFalso({"gemini-3.8-flash", "gemini-3.6-flash"},
+                        falhas={"gemini-3.8-flash": [_ErroTempo("timed out")]})
+    p = _gemini(monkeypatch, cli, [], avisar=avisos.append)
+    assert p.texto("s", [{"role": "user", "content": "oi"}]) == "Olá do gemini-3.6-flash"
+    assert cli.pedidos == ["gemini-3.8-flash", "gemini-3.6-flash"]
+    assert "O gemini-3.8-flash não respondeu a tempo." in avisos
+    assert "Tentando o gemini-3.6-flash..." in avisos
+
+
+def test_gemini_respeita_o_limite_total_de_tempo(monkeypatch):
+    from tutor_fuzzy.llm.provedores import ErroProvedor
+    agora = [0.0]
+
+    def esperar(s):
+        agora[0] += s
+
+    cli = _ClienteFalso(set(), erro=_Erro503())
+    original = cli.generate_content_stream
+
+    def lento(**kw):  # cada chamada "demora" 20 s
+        agora[0] += 20
+        return original(**kw)
+
+    cli.generate_content_stream = lento
+    p = _gemini(monkeypatch, cli, None, relogio=lambda: agora[0], tempo_total=45)
+    p.espera = esperar
+    with pytest.raises(ErroProvedor, match="não respondeu a tempo"):
+        p.texto("s", [{"role": "user", "content": "oi"}])
+    assert len(cli.pedidos) == 3  # 20 + 1 + 20 + 2 > 45: a 4ª tentativa nem começa
+
+
+def test_gemini_cliente_tem_timeout():
+    from tutor_fuzzy.llm.provedores import ProvedorGemini
+    c = ProvedorGemini(chave="falsa", tempo_chamada=12)._cliente()
+    assert c._api_client._http_options.timeout == 12000
+
+
+def test_gemini_lista_so_modelos_de_texto(monkeypatch):
+    cli = _ClienteFalso(set())
+    cli.list = lambda: [_Modelo("models/gemini-3.8-flash"), _Modelo("models/gemini-3.8-flash-tts"),
+                        _Modelo("models/gemini-3.1-flash-image"), _Modelo("models/gemini-3.8-live")]
+    assert _gemini(monkeypatch, cli).modelos_disponiveis() == ["gemini-3.8-flash"]
+
+
+def test_opcoes_de_modelo(monkeypatch):
+    from tutor_fuzzy.llm.provedores import MODELOS_GEMINI, OPCOES_MODELOS, MODELOS_PADRAO
+    from tutor_fuzzy.ui import ia
+    monkeypatch.setattr(ia, "_modelos_gemini_da_chave", lambda chave: ["gemini-3.6-flash", "gemini-9-pro"])
+    op = ia.opcoes_de_modelo("gemini", "chave")
+    assert op[:3] == list(MODELOS_GEMINI) and op[3] == "gemini-9-pro" and op[-1] == ia.OUTRO
+    assert ia.opcoes_de_modelo("gemini", None)[:-1] == list(MODELOS_GEMINI)
+    for prov, lista in OPCOES_MODELOS.items():
+        assert lista[0] == MODELOS_PADRAO[prov]
