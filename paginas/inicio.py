@@ -32,6 +32,8 @@ with c1:
                "nebulosa já foi usada de verdade.")
     st.page_link("paginas/tutor.py", label="Tutor (chat)", icon="💬")
     st.caption("Tire dúvidas. Funciona offline ou com Claude, Gemini ou OpenAI.")
+    st.page_link("paginas/validacao.py", label="Validação da IA", icon="🔎")
+    st.caption("Checkpoints de precisão e conferência das respostas da IA com o livro e os slides.")
 with c2:
     st.subheader("Em construção")
     st.markdown("""

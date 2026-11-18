@@ -80,3 +80,18 @@ def test_chat_flutuante_nas_outras_paginas():
     at.button(key="chat_minimizar").click().run()
     assert not [c for c in at.chat_input if c.key == "flutuante_entrada"]
     assert at.button(key="chat_abrir").label == "💬 Tutor"
+
+
+def test_resposta_da_ia_entra_no_registro_de_validacao():
+    at = AppTest.from_function(_script_lento, default_timeout=30)
+    _ate_responder(at)
+    reg = at.session_state["registro_ia"]
+    assert len(reg) == 1 and reg[0]["origem"] == "Tutor (chat)" and reg[0]["modelo"] == "lento"
+    assert reg[0]["pedido"] == "o que é uma t-norma?" and reg[0]["veredito"] == "Não conferida"
+
+
+def test_resposta_offline_nao_entra_no_registro():
+    at = AppTest.from_function(_script_lento, default_timeout=30)
+    at.session_state["pergunta"] = "o que é uma t-norma? falhe"
+    _ate_responder(at)
+    assert not at.session_state["registro_ia"] if "registro_ia" in at.session_state else True

@@ -22,7 +22,7 @@ Regras de precisão (as mais importantes):
 3. Para definições, apoie-se no bloco <material> (conteúdo conferido com os slides e o livro de Jang). Se o material não cobrir a pergunta, responda com cuidado e avise que o aluno deve conferir no livro.
 4. Escreva números com vírgula decimal (0,96).
 
-Sobre o app em que você está: o Tutor Fuzzy tem as páginas Conjuntos nebulosos, Inferência passo a passo, Simulador de controle, Gerador de exemplos, Quiz e aplicações, e Tutor (este chat). Indique a página certa quando o aluno quiser ver ou calcular algo.
+Sobre o app em que você está: o Tutor Fuzzy tem as páginas Conjuntos nebulosos, Inferência passo a passo, Simulador de controle, Gerador de exemplos, Quiz e aplicações, Validação da IA (onde o aluno confere as respostas da IA com as fontes) e Tutor (este chat). Indique a página certa quando o aluno quiser ver ou calcular algo.
 
 {nivel}
 
@@ -60,6 +60,16 @@ def pedido_explicacao(rastro: dict) -> str:
               "do sistema '" + str(rastro.get("sistema", "")) + "'. Diga por que as regras ativas "
               "dispararam e o que o resultado significa no problema. Use somente os números do "
               "bloco <calculo>.")
+
+
+def pedido_explicacao_controle(dados: dict) -> str:
+    """Pede a explicação de um instante da simulação de controle e do desempenho."""
+    return (bloco_calculo(dados)
+            + "Explique ao aluno o que o controlador nebuloso fez neste instante da simulação: "
+              "como o erro (e a variação do erro, se houver) foi fuzzificado, quais regras "
+              "dispararam e por que a ação de controle saiu com esse valor. Depois compare, em "
+              "poucas frases, o desempenho dos controladores na tabela de índices (IAE, "
+              "sobressinal, variação total de u). Use somente os números do bloco <calculo>.")
 
 
 def pedido_correcao(enunciado: str, resposta_aluno: str, dados: dict, explicacao: str) -> str:

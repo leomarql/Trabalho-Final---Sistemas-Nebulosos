@@ -6,7 +6,8 @@ from tutor_fuzzy.llm import prompts
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
 from tutor_fuzzy.quiz.aplicacoes import APLICACOES
 from tutor_fuzzy.quiz.questoes import GERADORES, ler_numero, montar_quiz, nota
-from tutor_fuzzy.ui.ia import avisos_na_tela, ia_da_pagina, mostrar_verificacao
+from tutor_fuzzy.ui import registro
+from tutor_fuzzy.ui.ia import avisos_na_tela, ia_da_pagina, modelo_de, mostrar_verificacao
 
 st.title("Quiz e aplicações reais")
 provedor, nivel = ia_da_pagina()
@@ -91,9 +92,12 @@ with aba_quiz:
                                     prompts.sistema(nivel),
                                     [{"role": "user", "content": prompts.pedido_correcao(
                                         q.enunciado, sua, q.dados, q.explicacao)}]))
-                                mostrar_verificacao(texto, q.dados, {"resposta": q.resposta,
-                                                                     "aluno": ler_numero(sua) or 0},
-                                                    q.enunciado + " " + q.explicacao)
+                                faltando = mostrar_verificacao(
+                                    texto, q.dados, {"resposta": q.resposta, "aluno": ler_numero(sua) or 0},
+                                    q.enunciado + " " + q.explicacao)
+                                registro.anotar("Quiz", f"Comentar o erro na questão: {q.enunciado} "
+                                                f"(resposta do aluno: {sua})", texto, modelo_de(provedor),
+                                                faltando)
                             except ErroProvedor as e:
                                 st.error(f"Não foi possível usar o modelo de linguagem: {e}")
 

@@ -15,6 +15,7 @@ from ..explicacao.verificacao import numeros_sem_respaldo
 from ..llm import prompts
 from ..llm.conhecimento import buscar
 from ..llm.provedores import ErroProvedor, ProvedorOffline
+from . import registro
 
 CHAVE_CHAT = "chat"
 CHAVE_TAREFA = "chat_tarefa"
@@ -38,6 +39,7 @@ class Tarefa:
     aviso: str | None = None
     notas: list[str] = field(default_factory=list)
     faltando: list[str] | None = None  # números sem respaldo (None: não verificar)
+    modelo: str = ""
 
 
 def historico() -> list[dict]:
@@ -66,6 +68,7 @@ def _gerar(t: Tarefa, provedor, nivel: str, mensagens: list[dict], verbetes, ctx
         t.texto = "".join(ProvedorOffline().responder("", mensagens[-1:]))
     finally:
         usado = getattr(provedor, "modelo_usado", None)
+        t.modelo = usado or getattr(provedor, "modelo", "") or provedor.nome
         if usado and usado != getattr(provedor, "modelo", usado):
             t.notas.append(f"O modelo {provedor.modelo} não respondeu agora (indisponível ou "
                            f"sobrecarregado); quem respondeu foi o {usado}.")
@@ -112,6 +115,8 @@ def concluir_se_pronta() -> bool:
         return False
     historico().append({"role": "assistant", "content": t.texto, "aviso": t.aviso,
                         "notas": list(t.notas), "faltando": t.faltando})
+    if t.faltando is not None and not t.aviso:  # resposta de um modelo de linguagem
+        registro.anotar("Tutor (chat)", t.pergunta, t.texto, t.modelo, t.faltando)
     del st.session_state[CHAVE_TAREFA]
     return True
 
