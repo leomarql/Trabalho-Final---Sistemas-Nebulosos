@@ -35,6 +35,19 @@ def numeros_no_texto(texto: str) -> list[NumeroCitado]:
     return achados
 
 
+# Números que são rótulos de referência, e não resultados: "seção 4.3", "cap. 2", "p. 389–399",
+# "equação 3", "Figura 2.4" e a linha "Fonte: ..." inteira.
+_REFERENCIA = re.compile(
+    r"(?i)\b(?:se[çc][ãa]o|se[çc]\.|cap[íi]tulo|cap\.|p[áa]gina|pp?\.|equa[çc][ãa]o|eq\.|figura|fig\.|"
+    r"tabela|exerc[íi]cio|slide)\s*\d+(?:[.,]\d+)*(?:\s*[–-]\s*\d+(?:[.,]\d+)*)?")
+_FONTE = re.compile(r"(?im)\bfontes?\s*:[^\n]*")
+
+
+def sem_referencias(texto: str) -> str:
+    """Remove do texto os números de seção, capítulo, página e as linhas de fonte."""
+    return _REFERENCIA.sub(" ", _FONTE.sub(" ", texto))
+
+
 def coletar_numeros(obj, saida: set | None = None) -> set[float]:
     """Todos os números (int/float) de uma estrutura aninhada de dicts e listas."""
     saida = set() if saida is None else saida
@@ -68,7 +81,7 @@ def numeros_sem_respaldo(texto: str, *referencias, extras=(0, 1, 2, 3, 4, 5, 100
     # o sinal pode aparecer separado do número ("3·x - 40")
     ref |= {abs(v) for v in list(ref)}
     problemas = []
-    for n in numeros_no_texto(texto):
+    for n in numeros_no_texto(sem_referencias(texto)):
         tol = 0.5 * 10 ** (-n.casas) + 1e-9
         if not any(abs(n.valor - v) <= tol for v in ref):
             problemas.append(n.texto)

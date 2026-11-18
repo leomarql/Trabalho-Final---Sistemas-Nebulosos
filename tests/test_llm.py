@@ -58,3 +58,114 @@ def test_offline_ignora_o_material_anexado():
     q = "Qual a diferença entre Mamdani e Sugeno?"
     msg = prompts.pergunta_com_contexto(q, b(q), None)
     assert ProvedorOffline().texto("", [{"role": "user", "content": msg}]).startswith("**Mamdani x Sugeno**")
+
+
+# --------------------------------------------------------------------------- Gemini sem rede
+class _Erro404(Exception):
+    code = 404
+
+    def __str__(self):
+        return "404 NOT_FOUND. models/x is not found for API version v1beta"
+
+
+class _Erro429(Exception):
+    code = 429
+
+
+class _Parte:
+    def __init__(self, text):
+        self.text = text
+
+
+class _Modelo:
+    def __init__(self, name, acoes=("generateContent",)):
+        self.name, self.supported_actions = name, list(acoes)
+
+
+class _ClienteFalso:
+    """Imita client.models do google-genai: só os modelos em `existem` respondem."""
+
+    def __init__(self, existem, erro=None):
+        self.existem, self.erro, self.pedidos = set(existem), erro, []
+        self.models = self
+
+    def generate_content_stream(self, model, contents, config):
+        self.pedidos.append(model)
+        if self.erro:
+            raise self.erro
+        if model not in self.existem:
+            raise _Erro404()
+        yield _Parte("Olá ")
+        yield _Parte(f"do {model}")
+
+    def list(self):
+        return [_Modelo("models/" + m) for m in sorted(self.existem)] + [
+            _Modelo("models/text-embedding-004", ("embedContent",))]
+
+
+def _gemini(monkeypatch, cliente, **kw):
+    from tutor_fuzzy.llm.provedores import ProvedorGemini
+    p = ProvedorGemini(chave="falsa", **kw)
+    monkeypatch.setattr(p, "_cliente", lambda: cliente)
+    return p
+
+
+def test_gemini_padrao_e_modelo_gratuito_atual():
+    from tutor_fuzzy.llm.provedores import MODELOS_GEMINI, MODELOS_PADRAO
+    assert MODELOS_PADRAO["gemini"] == MODELOS_GEMINI[0] == "gemini-3.8-flash"
+    assert not any("2.5" in m or "latest" in m for m in MODELOS_GEMINI)
+
+
+def test_gemini_usa_modelo_reserva_quando_o_pedido_nao_existe(monkeypatch):
+    cli = _ClienteFalso({"gemini-3.6-flash"})
+    p = _gemini(monkeypatch, cli, modelo="gemini-flash-latest")
+    assert p.texto("s", [{"role": "user", "content": "oi"}]) == "Olá do gemini-3.6-flash"
+    assert cli.pedidos == ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash"]
+    assert p.modelo_usado == "gemini-3.6-flash"
+
+
+def test_gemini_lista_modelos_da_chave_quando_nenhum_existe(monkeypatch):
+    from tutor_fuzzy.llm.provedores import ErroProvedor
+    cli = _ClienteFalso(set())
+    cli.existem_lista = {"gemini-9-pro"}
+    cli.list = lambda: [_Modelo("models/gemini-9-pro")]
+    p = _gemini(monkeypatch, cli, modelo="gemini-x")
+    with pytest.raises(ErroProvedor) as e:
+        p.texto("s", [{"role": "user", "content": "oi"}])
+    msg = str(e.value)
+    assert "gemini-9-pro" in msg and "campo Modelo" in msg
+    assert msg.count("gemini-x") == 1  # não manda usar o mesmo nome que falhou
+
+
+def test_gemini_erro_de_limite_nao_troca_de_modelo(monkeypatch):
+    from tutor_fuzzy.llm.provedores import ErroProvedor
+    cli = _ClienteFalso({"gemini-3.8-flash"}, erro=_Erro429("429 RESOURCE_EXHAUSTED"))
+    p = _gemini(monkeypatch, cli)
+    with pytest.raises(ErroProvedor, match="limite gratuito"):
+        p.texto("s", [{"role": "user", "content": "oi"}])
+    assert cli.pedidos == ["gemini-3.8-flash"]
+
+
+def test_gemini_modelos_disponiveis_filtra_os_de_texto(monkeypatch):
+    p = _gemini(monkeypatch, _ClienteFalso({"gemini-3.8-flash", "gemini-3.5-flash-lite"}))
+    assert p.modelos_disponiveis() == ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+
+
+# --------------------------------------------------------------------------- verificador e app
+def test_verificador_ignora_secoes_e_fontes():
+    texto = ("O Sugeno usa média ponderada (Jang, seção 4.3; cap. 2, p. 389–399).\n\n"
+             "*Fonte: Slides Relação e Inferência Nebulosa; Jang, seção 4.4.*")
+    assert numeros_sem_respaldo(texto, {}) == []
+    assert numeros_sem_respaldo("Na seção 4.3 a saída vale 0,73.", {"y": 0.5}) == ["0,73"]
+
+
+def test_offline_com_fonte_passa_no_verificador():
+    txt = ProvedorOffline().texto("", [{"role": "user", "content": "O que é o modelo de Sugeno?"}])
+    assert "seção" in txt
+    assert numeros_sem_respaldo(txt, [v.texto for v in BASE]) == []
+
+
+def test_tutor_sabe_descrever_o_app():
+    assert buscar("como funciona esse site? Me diga um resumo de cada funcionalidade")[0].titulo \
+        == "O app Tutor Fuzzy e suas páginas"
+    assert "Simulador de controle" in prompts.sistema()

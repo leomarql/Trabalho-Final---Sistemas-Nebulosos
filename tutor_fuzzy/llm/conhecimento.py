@@ -169,6 +169,20 @@ BASE: list[Verbete] = [
             "ponderada, eficiente, contínua e adequada a otimização e ajuste por dados (ANFIS), mas "
             "com consequentes menos intuitivos.",
             "Jang, cap. 4"),
+    Verbete("O app Tutor Fuzzy e suas páginas", ("site", "app", "aplicativo", "programa", "pagina", "paginas",
+                                                 "modulo", "modulos", "funcionalidade", "funcionalidades",
+                                                 "recurso", "recursos", "usar", "resumo", "menu"),
+            "O Tutor Fuzzy tem sete páginas. Conjuntos nebulosos: desenha funções de pertinência e "
+            "mostra α-cortes, t-normas, s-normas, complementos e modificadores. Inferência passo a "
+            "passo: roda sistemas Mamdani e Sugeno e explica fuzzificação, disparo das regras, "
+            "implicação, agregação e defuzzificação, com a superfície de controle. Simulador de "
+            "controle: compara um controlador nebuloso com PI e liga-desliga no tanque de nível e no "
+            "processo do EC3 e mostra as regras ativas em cada instante. Gerador de exemplos: a IA "
+            "propõe um sistema nebuloso para um tema e o programa valida e executa. Quiz e "
+            "aplicações: questões com valores sorteados e correção explicada, e aplicações reais "
+            "com referência. Tutor: este chat. Em todas as páginas o programa faz as contas e a IA "
+            "só explica os números calculados, que são conferidos por um verificador.",
+            "Documentação do próprio app (README)"),
 ]
 
 
