@@ -19,12 +19,12 @@ def rgba(hex_cor: str, alfa: float) -> str:
     return f"rgba({r},{g},{b},{alfa})"
 
 
-def layout(fig: go.Figure, titulo: str = "", x: str = "", y: str = "μ(x)", altura: int = 320,
+def layout(fig: go.Figure, titulo: str = "", x: str = "", y: str = "μ(x)", altura: int = 360,
            y01: bool = True) -> go.Figure:
     fig.update_layout(
         title=dict(text=titulo, x=0, font=dict(size=14)), height=altura,
         margin=dict(l=10, r=10, t=40 if titulo else 10, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=1, xanchor="right"),
+        legend=dict(orientation="h", yanchor="top", y=-0.28, x=0, xanchor="left"),
         hovermode="x unified",
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     fig.update_xaxes(title=x, showgrid=False, zeroline=False)

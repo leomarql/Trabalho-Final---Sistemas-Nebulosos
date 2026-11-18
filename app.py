@@ -8,6 +8,8 @@ PAGINAS = {
     "conjuntos": st.Page("paginas/conjuntos.py", title="Conjuntos nebulosos", icon="📈"),
     "inferencia": st.Page("paginas/inferencia.py", title="Inferência passo a passo", icon="🧮"),
     "controle": st.Page("paginas/controle.py", title="Simulador de controle", icon="🎛️"),
+    "gerador": st.Page("paginas/gerador.py", title="Gerador de exemplos", icon="✨"),
+    "tutor": st.Page("paginas/tutor.py", title="Tutor (chat)", icon="💬"),
 }
 
 st.navigation(list(PAGINAS.values())).run()

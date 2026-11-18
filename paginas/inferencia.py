@@ -10,17 +10,27 @@ from tutor_fuzzy.explicacao.formato import num
 from tutor_fuzzy.nucleo import defuzzificacao as dfz
 from tutor_fuzzy.nucleo.exemplos import EXEMPLOS_MAMDANI, EXEMPLOS_SUGENO
 from tutor_fuzzy.nucleo.operadores import S_NORMAS, T_NORMAS
-from tutor_fuzzy.nucleo.serializacao import sistema_para_dict
+from tutor_fuzzy.nucleo.serializacao import sistema_de_dict, sistema_para_dict
 from tutor_fuzzy.nucleo.sistemas import AGREGACOES, IMPLICACOES
+from tutor_fuzzy.llm.provedores import ProvedorOffline
 from tutor_fuzzy.ui import graficos as gr
+from tutor_fuzzy.ui.ia import config_ia, explicar_rastro
 
 st.title("Inferência passo a passo")
+provedor, nivel_ia = config_ia()
 
-c1, c2, c3 = st.columns([1, 2, 1])
-modelo = c1.radio("Modelo", ["Mamdani", "Sugeno"], horizontal=True)
-catalogo = EXEMPLOS_MAMDANI if modelo == "Mamdani" else EXEMPLOS_SUGENO
+c1, c2 = st.columns([1, 2])
+gerado = st.session_state.get("sistema_gerado")
+tipo_gerado = "Mamdani" if gerado and gerado.get("tipo") == "mamdani" else "Sugeno"
+modelo = c1.radio("Modelo", ["Mamdani", "Sugeno"], horizontal=True,
+                  index=0 if not gerado or tipo_gerado == "Mamdani" else 1)
+catalogo = dict(EXEMPLOS_MAMDANI if modelo == "Mamdani" else EXEMPLOS_SUGENO)
+if gerado and tipo_gerado == modelo:
+    def _gerado(**cfg):
+        return sistema_de_dict({**gerado, "operadores": {**(gerado.get("operadores") or {}), **cfg}})
+    catalogo = {f"Gerado: {gerado.get('nome', 'sistema')}": _gerado, **catalogo}
 nome = c2.selectbox("Sistema de exemplo", list(catalogo))
-nivel = c3.radio("Explicação", ["iniciante", "avançado"], horizontal=True)
+nivel = nivel_ia  # escolhido na barra lateral
 
 cfg = {}
 with st.expander("Operadores do sistema", expanded=False):
@@ -57,6 +67,7 @@ for col, v in zip(cols, sistema.entradas):
 
 res = sistema.inferir(valores)
 d = res.para_dict()
+st.session_state["ultimo_rastro"] = d
 textos = explicar_mamdani(d, nivel) if modelo == "Mamdani" else explicar_sugeno(d, nivel)
 ativas = {f"R{a.indice}" for a in res.ativacoes if a.grau_disparo > 0}
 
@@ -137,13 +148,14 @@ else:
 # --------------------------------------------------------------------------- superfície
 with st.expander("Superfície de controle", expanded=False):
     @st.cache_data(show_spinner="Calculando a superfície...")
-    def _sup(nome, modelo, cfg_json, n):
-        s = catalogo[nome](**json.loads(cfg_json))
+    def _sup(sistema_json, n):
+        s = sistema_de_dict(json.loads(sistema_json))
         if len(s.entradas) == 1:
             return s.superficie(s.entradas[0].nome, n=n)
         return s.superficie(s.entradas[0].nome, s.entradas[1].nome, n=n)
 
-    sup = _sup(nome, modelo, json.dumps(cfg, sort_keys=True), 101 if len(sistema.entradas) == 1 else 31)
+    sup = _sup(json.dumps(sistema_para_dict(sistema), sort_keys=True, ensure_ascii=False),
+               101 if len(sistema.entradas) == 1 else 31)
     nome_saida = sistema.saida.nome if modelo == "Mamdani" else sistema.nome_saida
     if len(sistema.entradas) == 1:
         st.plotly_chart(gr.curva_controle(sup[0], sup[1], sistema.entradas[0].nome, nome_saida,
@@ -155,6 +167,23 @@ with st.expander("Superfície de controle", expanded=False):
                         width="stretch")
     st.caption("Cada ponto da superfície é uma inferência completa. Ela mostra que o sistema "
                "nebuloso é um mapeamento não linear e suave das entradas para a saída.")
+
+# --------------------------------------------------------------------------- explicação por IA
+st.subheader("Explicação da IA")
+if isinstance(provedor, ProvedorOffline):
+    st.caption("As explicações acima são montadas pelo próprio programa. Para uma explicação "
+               "reescrita por um modelo de linguagem, escolha um provedor e informe a chave na barra "
+               "lateral.")
+else:
+    chave_exp = json.dumps(d, sort_keys=True, ensure_ascii=False) + provedor.nome + nivel
+    if st.button(f"Explicar este resultado com {provedor.nome}"):
+        with st.container(border=True):
+            texto = explicar_rastro(provedor, d, nivel, sistema_para_dict(sistema))
+        if texto:
+            st.session_state["exp_ia"] = (chave_exp, texto)
+    elif st.session_state.get("exp_ia", (None,))[0] == chave_exp:
+        with st.container(border=True):
+            st.markdown(st.session_state["exp_ia"][1])
 
 # --------------------------------------------------------------------------- transparência
 with st.expander("O que a IA recebe (rastro do cálculo)", expanded=False):

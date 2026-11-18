@@ -28,12 +28,20 @@ pytest
 | Módulo | Situação |
 |---|---|
 | Conjuntos nebulosos: funções de pertinência, clássico x nebuloso, α-cortes, t-normas, s-normas, complementos, modificadores | pronto |
-| Inferência passo a passo: Mamdani e Sugeno, com explicação de cada passo e superfície de controle | pronto |
-| Simulador de controle (controlador do EC3 e uma planta didática) | em construção |
-| Tutor (chat) com provedor de LLM trocável e modo sem chave de API | em construção |
-| Gerador de exemplos: o LLM propõe um sistema em JSON, o programa valida e executa | em construção (o validador já existe em `tutor_fuzzy/nucleo/serializacao.py`) |
+| Inferência passo a passo: Mamdani e Sugeno, com explicação de cada passo, superfície de controle e explicação por IA | pronto |
+| Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante | pronto |
+| Gerador de exemplos: a IA propõe um sistema em JSON, o programa valida, devolve os erros para correção e executa | pronto |
+| Tutor (chat) com provedor trocável (offline, Claude, Gemini, OpenAI) e base de conhecimento conferida | pronto |
 | Quiz e aplicações reais | em construção |
 | Jogo: desafio de projetar um controlador nebuloso | em construção |
+
+### Modelo de linguagem
+
+O app funciona sem chave de API (modo offline). Para ligar um modelo, escolha o provedor na barra
+lateral e informe a chave, ou defina uma variável de ambiente (`ANTHROPIC_API_KEY`,
+`GEMINI_API_KEY` ou `OPENAI_API_KEY`). No Streamlit Community Cloud, use
+`.streamlit/secrets.toml` com os mesmos nomes. Para os provedores opcionais:
+`pip install -r requirements-llm.txt`.
 
 ## Estrutura
 
@@ -49,8 +57,10 @@ tutor_fuzzy/nucleo/         cálculo (sem interface e sem LLM)
   sistemas.py               Mamdani e Sugeno com rastro completo do cálculo
   serializacao.py           sistema <-> JSON, com validação
   exemplos.py               gorjeta, climatização, controlador do EC3, Sugeno didático
+tutor_fuzzy/controle/       plantas, controladores (nebuloso, PI, liga-desliga) e simulação
 tutor_fuzzy/explicacao/     textos offline e verificador de números
-tutor_fuzzy/ui/             gráficos Plotly
+tutor_fuzzy/llm/            provedores, prompts, base de conhecimento e gerador de exemplos
+tutor_fuzzy/ui/             gráficos Plotly e configuração da IA
 tests/                      checkpoints de precisão (ver docs/checkpoints.md)
 ```
 

@@ -35,6 +35,9 @@ Para rodar: `pip install -r requirements-dev.txt` e depois `pytest`.
 | 16 | Controlador do EC3 em 41 valores de erro | código do EC3 | diferença < 1e-9 | `test_sistemas.py` |
 | 17 | Sugeno de 1ª ordem com 2 regras (x = 5) | conta à mão | y = 5,25 | `test_sistemas.py` |
 | 18 | Climatização Sugeno (27 °C; 60 %) | conta à mão | y = 50,2 / 0,7 = 71,71 | `test_sistemas.py` |
+| 19a | Simulação do EC3: IAE dos controladores integral (ke 0,1; ks 0,1) e P (ke 0,5; ks 0,3 e 0,5) | `ec3/resultados/parte2_resultados.json` | 188,627; 375,232; 571,390 | `test_controle.py` |
+| 19b | Tanque: nível de equilíbrio e ganho estático do processo do EC3 | modelo físico, y = 20(u − u³) | h = (q·u/c)² | `test_controle.py` |
+| 19c | Gerador: sistemas da IA com erro são rejeitados e os erros voltam ao modelo | caso construído | 2 tentativas, a 1ª rejeitada | `test_gerador.py` |
 | 19 | Explicações offline citam só números calculados | verificador | nenhum número sem respaldo | `test_explicacao.py` |
 | 20 | Verificador pega números inventados | caso construído | aponta "0,97" e "21,3" | `test_explicacao.py` |
 

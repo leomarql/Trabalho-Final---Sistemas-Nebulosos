@@ -2,7 +2,7 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-PAGINAS = ["../app.py", "../paginas/conjuntos.py", "../paginas/inferencia.py", "../paginas/controle.py"]
+PAGINAS = ["../app.py", "../paginas/conjuntos.py", "../paginas/inferencia.py", "../paginas/controle.py", "../paginas/tutor.py", "../paginas/gerador.py"]
 
 
 @pytest.mark.parametrize("pagina", PAGINAS)
@@ -30,3 +30,18 @@ def test_simulador_nos_dois_processos():
     assert not at.exception, [e.value for e in at.exception]
     at.radio[1].set_value("P").run()
     assert not at.exception, [e.value for e in at.exception]
+
+
+def test_tutor_offline_responde():
+    at = AppTest.from_file(PAGINAS[4], default_timeout=60).run()
+    at.chat_input[0].set_value("O que é uma t-norma?").run()
+    assert not at.exception, [e.value for e in at.exception]
+    textos = " ".join(m.value for m in at.markdown)
+    assert "t-norma" in textos
+
+
+def test_gerador_offline():
+    at = AppTest.from_file(PAGINAS[5], default_timeout=60).run()
+    at.button[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Irrigação" in m.value for m in at.subheader)

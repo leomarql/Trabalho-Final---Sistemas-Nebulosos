@@ -25,11 +25,13 @@ with c1:
     st.page_link("paginas/controle.py", label="Simulador de controle", icon="🎛️")
     st.caption("Tanque de nível e processo do EC3: nebuloso x PI x liga-desliga, com as regras "
                "ativas em cada instante.")
+    st.page_link("paginas/gerador.py", label="Gerador de exemplos", icon="✨")
+    st.caption("A IA propõe um sistema nebuloso para um tema; o programa valida e executa.")
+    st.page_link("paginas/tutor.py", label="Tutor (chat)", icon="💬")
+    st.caption("Tire dúvidas. Funciona offline ou com Claude, Gemini ou OpenAI.")
 with c2:
     st.subheader("Em construção")
     st.markdown("""
-- Tutor (chat) com modelo de linguagem trocável
-- Gerador de exemplos validado pelo programa
 - Quiz e aplicações reais
 - Jogo: desafio de projetar um controlador
 """)
