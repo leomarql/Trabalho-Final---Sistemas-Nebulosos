@@ -161,3 +161,4 @@ def test_aplicacoes_apontam_para_paginas_que_existem():
     for a in APLICACOES:
         assert (RAIZ / a.pagina).exists(), a.pagina
         assert a.referencia and a.resumo
+        assert a.link.startswith(("https://doi.org/", "https://", "http://www.scholarpedia.org/"))

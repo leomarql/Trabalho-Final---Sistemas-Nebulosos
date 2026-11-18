@@ -43,6 +43,19 @@ Para rodar: `pip install -r requirements-dev.txt` e depois `pytest`.
 | 20b | Quiz: a explicação de cada questão cita a resposta e só números da própria questão; a correção aceita a resposta em duas casas e rejeita erro de 0,05 | verificador | nenhum número sem respaldo | `test_quiz.py` |
 | 20 | Verificador pega números inventados | caso construído | aponta "0,97" e "21,3" | `test_explicacao.py` |
 
+## Referências das aplicações reais
+
+Conferidas em 18/11/2026. Cada cartão da página tem o link para a fonte.
+
+| Aplicação | Fonte conferida |
+|---|---|
+| Mamdani e Assilian (1975) | Crossref, [10.1016/S0020-7373(75)80002-2](https://doi.org/10.1016/S0020-7373(75)80002-2) |
+| Forno de cimento (FLSmidth) | Holmblad e Østergaard (1982), p. 389–399, conforme a [Scholarpedia](http://www.scholarpedia.org/article/Fuzzy_control); comercial desde 1980, conforme a [patente US 4.910.684](https://patents.google.com/patent/US4910684A/en) |
+| Metrô de Sendai | Yasunobu e Miyamoto (1985), p. 1–18; ±10 cm e metade das trocas de posição em simulação, conforme [Yasunobu, Miyamoto e Ihara (1983)](https://www.jstage.jst.go.jp/article/sicetr1965/19/11/19_11_873/_article/-char/en) |
+| Takagi e Sugeno (1985) | Crossref, [10.1109/TSMC.1985.6313399](https://doi.org/10.1109/TSMC.1985.6313399) |
+| ANFIS (1993) | Crossref, [10.1109/21.256541](https://doi.org/10.1109/21.256541) |
+| Produtos de consumo | primeiro produto em 1987, conforme a [Scholarpedia](http://www.scholarpedia.org/article/Fuzzy_control) |
+
 ## Diferenças conhecidas em relação ao MATLAB
 
 * **Menor e maior dos máximos (SOM e LOM):** aqui seguem a definição do livro (menor e maior

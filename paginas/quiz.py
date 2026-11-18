@@ -108,4 +108,4 @@ with aba_apl:
             st.markdown(f"**Conceitos da disciplina:** {a.conceitos}")
             st.markdown(f"**Experimente:** {a.experimento}")
             st.page_link(a.pagina, label=f"Abrir {a.rotulo_pagina}", icon="➡️")
-            st.caption(f"Referência: {a.referencia}")
+            st.caption(f"Referência: {a.referencia} [Conferir a fonte]({a.link})")
