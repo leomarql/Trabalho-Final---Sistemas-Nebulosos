@@ -107,3 +107,41 @@ def curva_controle(xs, ys, nx, ny, x_atual=None):
     if x_atual is not None:
         linha_vertical(fig, x_atual)
     return layout(fig, "Curva entrada-saída", nx, ny, y01=False)
+
+
+def resposta(sims, titulo="Saída do processo", y_nome="y", t_nome="t", marcar_t=None):
+    fig = go.Figure()
+    s0 = sims[0]
+    fig.add_trace(go.Scatter(x=s0.t, y=s0.ref, name="referência", mode="lines",
+                             line=dict(color=CINZA, width=1.5, dash="dash", shape="hv")))
+    for i, s in enumerate(sims):
+        fig.add_trace(go.Scatter(x=s.t, y=s.y, name=s.nome_controlador, mode="lines",
+                                 line=dict(color=cor(i), width=2)))
+    if marcar_t is not None:
+        linha_vertical(fig, marcar_t)
+    return layout(fig, titulo, t_nome, y_nome, altura=340, y01=False)
+
+
+def acao(sims, u_nome="u", t_nome="t", marcar_t=None):
+    fig = go.Figure()
+    for i, s in enumerate(sims):
+        fig.add_trace(go.Scatter(x=s.t, y=s.u, name=s.nome_controlador, mode="lines",
+                                 line=dict(color=cor(i), width=1.5, shape="hv")))
+    if marcar_t is not None:
+        linha_vertical(fig, marcar_t)
+    return layout(fig, "Ação de controle", t_nome, u_nome, altura=240, y01=False)
+
+
+def mapa_regras(sim, nomes_regras, t_nome="t", marcar_t=None):
+    fig = go.Figure(go.Heatmap(
+        z=sim.disparos.T, x=sim.t, y=nomes_regras, zmin=0, zmax=1,
+        colorscale=[[0, rgba(CORES[0], 0.0)], [1, rgba(CORES[0], 1.0)]],
+        colorbar=dict(title="grau", thickness=10),
+        hovertemplate="%{y}<br>t=%{x}<br>grau=%{z:.3f}<extra></extra>"))
+    if marcar_t is not None:
+        linha_vertical(fig, marcar_t)
+    fig = layout(fig, "Regras ativas ao longo do tempo", t_nome, "", altura=60 + 26 * len(nomes_regras),
+                 y01=False)
+    fig.update_layout(hovermode="closest")
+    fig.update_yaxes(autorange="reversed")
+    return fig

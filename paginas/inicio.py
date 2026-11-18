@@ -22,10 +22,12 @@ with c1:
     st.page_link("paginas/inferencia.py", label="Inferência passo a passo", icon="🧮")
     st.caption("Mamdani e Sugeno: fuzzificação, disparo das regras, implicação, agregação e "
                "defuzzificação, com explicação de cada passo.")
+    st.page_link("paginas/controle.py", label="Simulador de controle", icon="🎛️")
+    st.caption("Tanque de nível e processo do EC3: nebuloso x PI x liga-desliga, com as regras "
+               "ativas em cada instante.")
 with c2:
     st.subheader("Em construção")
     st.markdown("""
-- Simulador de controle nebuloso (controlador do EC3)
 - Tutor (chat) com modelo de linguagem trocável
 - Gerador de exemplos validado pelo programa
 - Quiz e aplicações reais

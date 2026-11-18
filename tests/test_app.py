@@ -2,7 +2,7 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-PAGINAS = ["../app.py", "../paginas/conjuntos.py", "../paginas/inferencia.py"]
+PAGINAS = ["../app.py", "../paginas/conjuntos.py", "../paginas/inferencia.py", "../paginas/controle.py"]
 
 
 @pytest.mark.parametrize("pagina", PAGINAS)
@@ -21,3 +21,12 @@ def test_inferencia_em_todos_os_exemplos(modelo, exemplos):
         at.selectbox[0].set_value(nome).run()
         assert not at.exception, (nome, [e.value for e in at.exception])
         assert not at.error, (nome, [e.value for e in at.error])  # verificador de números
+
+
+def test_simulador_nos_dois_processos():
+    at = AppTest.from_file(PAGINAS[3], default_timeout=60).run()
+    assert not at.exception
+    at.radio[0].set_value("Processo do EC3").run()
+    assert not at.exception, [e.value for e in at.exception]
+    at.radio[1].set_value("P").run()
+    assert not at.exception, [e.value for e in at.exception]
