@@ -37,11 +37,10 @@ pytest
 
 ### Modelo de linguagem
 
-O app funciona sem chave de API (modo offline). Para ligar um modelo, escolha o provedor na barra
-lateral e informe a chave, ou defina uma variável de ambiente (`ANTHROPIC_API_KEY`,
-`GEMINI_API_KEY` ou `OPENAI_API_KEY`). No Streamlit Community Cloud, use
-`.streamlit/secrets.toml` com os mesmos nomes. Para os provedores opcionais:
-`pip install -r requirements-llm.txt`.
+O app funciona sem chave de API (modo offline). O provedor online padrão é o **Gemini**, com
+chave gratuita do Google AI Studio: o passo a passo está em
+[docs/configurar_ia.md](docs/configurar_ia.md). Claude e OpenAI também funcionam
+(`pip install -r requirements-llm.txt` e as variáveis `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`).
 
 ## Estrutura
 

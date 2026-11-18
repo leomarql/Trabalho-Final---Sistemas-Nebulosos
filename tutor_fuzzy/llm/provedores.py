@@ -106,7 +106,7 @@ class ProvedorClaude(Provedor):
 @dataclass
 class ProvedorGemini(Provedor):
     chave: str | None = None
-    modelo: str = field(default_factory=lambda: os.environ.get("TUTOR_GEMINI_MODELO", "gemini-2.5-flash"))
+    modelo: str = field(default_factory=lambda: os.environ.get("TUTOR_GEMINI_MODELO", "gemini-flash-latest"))
     nome: str = "Gemini (Google)"
 
     def responder(self, sistema, mensagens, max_tokens=2000):
@@ -127,7 +127,16 @@ class ProvedorGemini(Provedor):
                 if parte.text:
                     yield parte.text
         except Exception as e:  # o SDK do Google não tem uma hierarquia de erros estável
-            raise ErroProvedor(f"erro no Gemini: {e}") from e
+            msg = str(e)
+            if "API_KEY_INVALID" in msg or "API key not valid" in msg:
+                raise ErroProvedor("chave do Gemini inválida; confira a chave no Google AI Studio") from e
+            if "NOT_FOUND" in msg or "404" in msg:
+                raise ErroProvedor(f"o modelo '{self.modelo}' não está disponível para esta chave; "
+                                   "use 'gemini-flash-latest' no campo Modelo") from e
+            if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
+                raise ErroProvedor("limite gratuito do Gemini atingido; espere um minuto e tente "
+                                   "de novo") from e
+            raise ErroProvedor(f"erro no Gemini: {msg[:300]}") from e
 
 
 # ---------------------------------------------------------------------------
@@ -155,14 +164,16 @@ class ProvedorOpenAI(Provedor):
 
 
 # ---------------------------------------------------------------------------
+# O Gemini vem primeiro entre os provedores online porque a chave do Google AI Studio é
+# gratuita. "gemini-flash-latest" é um apelido que o Google aponta sempre para o Flash atual.
 PROVEDORES = {
     "offline": ("Offline (sem chave de API)", ProvedorOffline, None),
-    "claude": ("Claude (Anthropic)", ProvedorClaude, "ANTHROPIC_API_KEY"),
     "gemini": ("Gemini (Google)", ProvedorGemini, "GEMINI_API_KEY"),
+    "claude": ("Claude (Anthropic)", ProvedorClaude, "ANTHROPIC_API_KEY"),
     "openai": ("OpenAI", ProvedorOpenAI, "OPENAI_API_KEY"),
 }
 
-MODELOS_PADRAO = {"claude": "claude-opus-5-5", "gemini": "gemini-2.5-flash", "openai": "gpt-4.1-mini"}
+MODELOS_PADRAO = {"gemini": "gemini-flash-latest", "claude": "claude-opus-5-5", "openai": "gpt-4.1-mini"}
 
 
 def criar(nome: str, chave: str | None = None, modelo: str | None = None) -> Provedor:
