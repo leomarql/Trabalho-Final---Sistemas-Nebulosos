@@ -126,10 +126,12 @@ def _tipo_falha(e: Exception) -> str:
     "chave": chave inválida ou sem permissão (não adianta tentar outro modelo);
     "modelo": o modelo não existe para esta chave;
     "cota": limite gratuito do modelo (a cota é por modelo, então vale tentar outro);
+    "tempo": o servidor não respondeu dentro do prazo (vale tentar outro modelo, não repetir);
     "instavel": servidor sobrecarregado, erro interno ou falha de rede (vale esperar e repetir);
     "outro": qualquer outra coisa.
     """
     msg, codigo = str(e), _codigo_erro(e)
+    nome = type(e).__name__.lower()
     if "API_KEY_INVALID" in msg or "API key not valid" in msg or codigo in (401, 403) \
             or "PERMISSION_DENIED" in msg:
         return "chave"
@@ -137,11 +139,13 @@ def _tipo_falha(e: Exception) -> str:
         return "modelo"
     if codigo == 429 or "RESOURCE_EXHAUSTED" in msg:
         return "cota"
-    if codigo in (500, 502, 503, 504) or "UNAVAILABLE" in msg or "DEADLINE_EXCEEDED" in msg:
+    if isinstance(e, TimeoutError) or "timeout" in nome or codigo in (408, 504) \
+            or "DEADLINE_EXCEEDED" in msg:
+        return "tempo"
+    if codigo in (500, 502, 503) or "UNAVAILABLE" in msg:
         return "instavel"
-    nome = type(e).__name__.lower()
-    if isinstance(e, (ConnectionError, TimeoutError, OSError)) or any(
-            t in nome for t in ("connect", "timeout", "network", "remoteprotocol", "readerror")):
+    if isinstance(e, (ConnectionError, OSError)) or any(
+            t in nome for t in ("connect", "network", "remoteprotocol", "readerror")):
         return "instavel"
     return "outro"
 
@@ -154,7 +158,13 @@ _AVISOS_GEMINI = {
     "instavel": "os servidores do Gemini estão sobrecarregados ou fora do ar agora. Tentei de novo "
                 "e também outros modelos gratuitos, sem sucesso. Espere alguns minutos e pergunte "
                 "de novo",
+    "tempo": "o Gemini não respondeu a tempo. Os servidores parecem lentos agora; espere alguns "
+             "minutos e pergunte de novo",
 }
+
+# Variantes que não servem para conversa em texto, mesmo aceitando generateContent.
+_NAO_TEXTO = ("tts", "image", "live", "embedding", "robotics", "transcribe", "audio",
+              "computer-use", "omni", "banana")
 
 
 @dataclass
@@ -165,16 +175,23 @@ class ProvedorGemini(Provedor):
     reserva: bool = True          # tenta os outros modelos gratuitos se este falhar
     repeticoes: int = 2           # novas tentativas no mesmo modelo quando o servidor está instável
     espera_base: float = 1.0      # segundos; dobra a cada nova tentativa (1 s, 2 s)
-    espera: object = field(default=None, repr=False)  # função de espera (os testes trocam)
+    tempo_chamada: float = 30.0   # segundos sem receber nada do servidor antes de desistir da chamada
+    tempo_total: float = 75.0     # segundos, somando todas as tentativas e modelos
+    espera: object = field(default=None, repr=False)   # função de espera (os testes trocam)
+    relogio: object = field(default=None, repr=False)  # função de tempo (os testes trocam)
+    avisar: object = field(default=None, repr=False)   # recebe mensagens de progresso para a tela
     modelo_usado: str | None = None
 
     def _cliente(self):
         try:
             from google import genai
+            from google.genai import types
         except ImportError as e:
             raise ErroProvedor("instale o pacote 'google-genai' (pip install google-genai)") from e
         chave = self.chave or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        return genai.Client(api_key=chave)
+        # Sem timeout, o SDK espera para sempre quando o servidor aceita a conexão e não responde.
+        return genai.Client(api_key=chave,
+                            http_options=types.HttpOptions(timeout=int(self.tempo_chamada * 1000)))
 
     def modelos_disponiveis(self, client=None) -> list[str]:
         """Modelos Gemini de texto que esta chave pode usar (lista vazia se a consulta falhar)."""
@@ -184,7 +201,8 @@ class ProvedorGemini(Provedor):
             for m in client.models.list():
                 acoes = m.supported_actions or []
                 nome = (m.name or "").removeprefix("models/")
-                if nome.startswith("gemini") and "generateContent" in acoes:
+                if nome.startswith("gemini") and "generateContent" in acoes \
+                        and not any(t in nome for t in _NAO_TEXTO):
                     nomes.append(nome)
             return sorted(nomes)
         except Exception:
@@ -193,6 +211,14 @@ class ProvedorGemini(Provedor):
     def _esperar(self, segundos: float):
         import time
         (self.espera or time.sleep)(segundos)
+
+    def _agora(self) -> float:
+        import time
+        return (self.relogio or time.monotonic)()
+
+    def _aviso(self, texto: str):
+        if callable(self.avisar):
+            self.avisar(texto)
 
     def responder(self, sistema, mensagens, max_tokens=2000):
         try:
@@ -206,13 +232,21 @@ class ProvedorGemini(Provedor):
         candidatos = [self.modelo] + ([m for m in MODELOS_GEMINI if m != self.modelo] if self.reserva else [])
         falhas: list[str] = []
         self.modelo_usado = None
-        for modelo in candidatos:
+        inicio = self._agora()
+        for n_modelo, modelo in enumerate(candidatos):
             for tentativa in range(self.repeticoes + 1):
+                if self._agora() - inicio > self.tempo_total:
+                    raise ErroProvedor(_AVISOS_GEMINI["tempo"])
+                if n_modelo or tentativa:
+                    self._aviso(f"Tentando de novo com o {modelo}..." if tentativa else
+                                f"Tentando o {modelo}...")
                 produziu = False
                 try:
                     for parte in client.models.generate_content_stream(model=modelo, contents=conteudo,
                                                                        config=config):
                         if parte.text:
+                            if not produziu:
+                                self._aviso("")
                             produziu = True
                             yield parte.text
                     self.modelo_usado = modelo
@@ -229,18 +263,24 @@ class ProvedorGemini(Provedor):
                     if tipo == "outro":
                         raise ErroProvedor(f"o Gemini devolveu um erro inesperado (código "
                                            f"{_codigo_erro(e) or 'desconhecido'})") from e
+                    motivo = {"modelo": "não está disponível para esta chave",
+                              "cota": "atingiu o limite gratuito",
+                              "tempo": "não respondeu a tempo",
+                              "instavel": "está sobrecarregado"}[tipo]
+                    self._aviso(f"O {modelo} {motivo}.")
                     if tipo == "instavel" and tentativa < self.repeticoes:
                         self._esperar(self.espera_base * 2 ** tentativa)
                         continue
                     falhas.append(tipo)
                     break  # próximo modelo
+        self._aviso("")
         if falhas and all(f == "modelo" for f in falhas):
             disponiveis = self.modelos_disponiveis(client)
             dica = (" Modelos liberados para esta chave: " + ", ".join(disponiveis[:12])
-                    + ". Escreva um deles no campo Modelo da barra lateral.") if disponiveis else ""
+                    + ". Escolha um deles no campo Modelo da barra lateral.") if disponiveis else ""
             raise ErroProvedor("nenhum destes modelos está disponível para esta chave: "
                                + ", ".join(candidatos) + "." + dica)
-        causa = "instavel" if "instavel" in falhas else "cota"
+        causa = next((c for c in ("instavel", "tempo", "cota") if c in falhas), "instavel")
         raise ErroProvedor(_AVISOS_GEMINI[causa])
 
 
@@ -287,6 +327,14 @@ PROVEDORES = {
 }
 
 MODELOS_PADRAO = {"gemini": MODELOS_GEMINI[0], "claude": "claude-opus-5-5", "openai": "gpt-4.1-mini"}
+
+# Opções do campo Modelo na barra lateral (a primeira é a padrão). O Gemini ainda acrescenta os
+# modelos de texto liberados para a chave, e todos têm a opção de digitar outro nome.
+OPCOES_MODELOS = {
+    "gemini": list(MODELOS_GEMINI),
+    "claude": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+    "openai": ["gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini"],
+}
 
 
 def criar(nome: str, chave: str | None = None, modelo: str | None = None) -> Provedor:

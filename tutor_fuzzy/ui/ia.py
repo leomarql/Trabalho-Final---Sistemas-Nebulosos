@@ -8,7 +8,8 @@ import streamlit as st
 from ..explicacao.verificacao import numeros_sem_respaldo
 from ..llm import prompts
 from ..llm.conhecimento import buscar
-from ..llm.provedores import MODELOS_PADRAO, PROVEDORES, ErroProvedor, chave_do_ambiente, criar
+from ..llm.provedores import (MODELOS_PADRAO, OPCOES_MODELOS, PROVEDORES, ErroProvedor, ProvedorGemini,
+                              chave_do_ambiente, criar)
 
 
 def _segredo(nome_var: str | None) -> str | None:
@@ -38,7 +39,7 @@ def config_ia():
             chave = st.text_input("Chave de API", type="password", key=f"ia_chave_{escolha}",
                                   placeholder="usando a chave do ambiente" if chave_amb else var,
                                   help="Fica só nesta sessão do navegador; não é gravada.") or chave_amb
-            modelo = st.text_input("Modelo", MODELOS_PADRAO[escolha], key=f"ia_modelo_{escolha}")
+            modelo = _escolher_modelo(escolha, chave)
             if not chave:
                 st.warning("Sem chave: as respostas vão usar o modo offline.")
                 escolha = "offline"
@@ -47,6 +48,54 @@ def config_ia():
         st.caption("O programa faz todas as contas. A IA só explica, e os números que ela cita "
                    "são conferidos.")
     return criar(escolha, chave, modelo), nivel
+
+
+OUTRO = "Outro (digitar o nome)"
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def _modelos_gemini_da_chave(chave: str) -> list[str]:
+    return ProvedorGemini(chave=chave, tempo_chamada=8).modelos_disponiveis()
+
+
+def opcoes_de_modelo(provedor: str, chave: str | None = None) -> list[str]:
+    """Modelos sugeridos para o provedor, o padrão primeiro; no Gemini, mais os da chave."""
+    opcoes = list(OPCOES_MODELOS.get(provedor, [MODELOS_PADRAO.get(provedor, "")]))
+    if provedor == "gemini" and chave:
+        opcoes += [m for m in _modelos_gemini_da_chave(chave) if m not in opcoes]
+    return opcoes + [OUTRO]
+
+
+def _rotulo(provedor: str, nome: str) -> str:
+    if nome == OUTRO:
+        return nome
+    if nome == MODELOS_PADRAO.get(provedor):
+        return f"{nome} (padrão)"
+    if provedor == "gemini" and nome in OPCOES_MODELOS["gemini"]:
+        return f"{nome} (gratuito)"
+    return nome
+
+
+def _escolher_modelo(provedor: str, chave: str | None) -> str:
+    opcoes = opcoes_de_modelo(provedor, chave)
+    sel = st.selectbox("Modelo", opcoes, key=f"ia_modelo_sel_{provedor}",
+                       format_func=lambda n: _rotulo(provedor, n),
+                       help="O padrão já vem escolhido. No Gemini, a lista inclui os modelos de "
+                            "texto liberados para a sua chave.")
+    if sel == OUTRO:
+        return st.text_input("Nome do modelo", key=f"ia_modelo_outro_{provedor}").strip() \
+            or MODELOS_PADRAO[provedor]
+    return sel
+
+
+def avisos_na_tela(provedor, lugar=None):
+    """Mostra na tela o que o provedor está tentando (troca de modelo, nova tentativa)."""
+    lugar = lugar or st.empty()
+    if hasattr(provedor, "avisar"):
+        modelo = getattr(provedor, "modelo", "")
+        lugar.caption(f"Consultando o {modelo}...")
+        provedor.avisar = lambda t: lugar.caption(t) if t else lugar.empty()
+    return lugar
 
 
 def mostrar_verificacao(texto: str, *referencias):
@@ -61,6 +110,7 @@ def mostrar_verificacao(texto: str, *referencias):
 
 def explicar_rastro(provedor, rastro: dict, nivel: str, *referencias):
     """Pede ao LLM a explicação de um cálculo e mostra o texto com a verificação."""
+    avisos_na_tela(provedor)
     try:
         texto = st.write_stream(provedor.responder(prompts.sistema(nivel),
                                                    [{"role": "user",

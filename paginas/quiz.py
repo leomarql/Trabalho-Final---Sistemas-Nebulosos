@@ -6,7 +6,7 @@ from tutor_fuzzy.llm import prompts
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
 from tutor_fuzzy.quiz.aplicacoes import APLICACOES
 from tutor_fuzzy.quiz.questoes import GERADORES, ler_numero, montar_quiz, nota
-from tutor_fuzzy.ui.ia import config_ia, mostrar_verificacao
+from tutor_fuzzy.ui.ia import avisos_na_tela, config_ia, mostrar_verificacao
 
 st.title("Quiz e aplicações reais")
 provedor, nivel = config_ia()
@@ -85,6 +85,7 @@ with aba_quiz:
                     if r is False and online:
                         if st.button("Comentar meu erro com a IA", key=f"ia_{chave}_{i}"):
                             sua = q.opcoes[int(entrada)] if q.tipo == "escolha" else str(entrada)
+                            avisos_na_tela(provedor)
                             try:
                                 texto = st.write_stream(provedor.responder(
                                     prompts.sistema(nivel),

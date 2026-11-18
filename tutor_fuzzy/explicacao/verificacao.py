@@ -43,9 +43,13 @@ _REFERENCIA = re.compile(
 _FONTE = re.compile(r"(?im)\bfontes?\s*:[^\n]*")
 
 
+_NOME_MODELO = re.compile(r"(?i)\b(?:gemini|gemma|gpt|claude|o\d)-[\w.-]*")
+
+
 def sem_referencias(texto: str) -> str:
-    """Remove do texto os números de seção, capítulo, página e as linhas de fonte."""
-    return _REFERENCIA.sub(" ", _FONTE.sub(" ", texto))
+    """Remove do texto os números de seção, capítulo, página, as linhas de fonte e os nomes de
+    modelos de linguagem (gemini-3.8-flash)."""
+    return _REFERENCIA.sub(" ", _FONTE.sub(" ", _NOME_MODELO.sub(" ", texto)))
 
 
 def coletar_numeros(obj, saida: set | None = None) -> set[float]:

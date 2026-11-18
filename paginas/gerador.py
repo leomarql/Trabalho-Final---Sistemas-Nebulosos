@@ -7,7 +7,7 @@ from tutor_fuzzy.explicacao.formato import num
 from tutor_fuzzy.llm.gerador import gerar, gerar_offline
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
 from tutor_fuzzy.ui import graficos as gr
-from tutor_fuzzy.ui.ia import config_ia
+from tutor_fuzzy.ui.ia import avisos_na_tela, config_ia
 
 st.title("Gerador de exemplos")
 provedor, nivel = config_ia()
@@ -25,6 +25,7 @@ tema = c1.text_input("Tema", "controle de irrigação de uma estufa")
 tipo = c2.radio("Modelo", ["mamdani", "sugeno"], format_func=str.capitalize, horizontal=True)
 c3.write("")
 if c3.button("Gerar", type="primary", width="stretch"):
+    avisos_na_tela(provedor)
     with st.spinner("Gerando e validando..."):
         try:
             st.session_state["geracao"] = gerar(provedor, tema, tipo)

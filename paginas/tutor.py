@@ -3,7 +3,7 @@ import streamlit as st
 from tutor_fuzzy.llm import prompts
 from tutor_fuzzy.llm.conhecimento import buscar
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
-from tutor_fuzzy.ui.ia import config_ia, mostrar_verificacao
+from tutor_fuzzy.ui.ia import avisos_na_tela, config_ia, mostrar_verificacao
 
 st.title("Tutor")
 provedor, nivel = config_ia()
@@ -49,6 +49,7 @@ if pergunta:
     mensagens = historico + [{"role": "user",
                               "content": prompts.pergunta_com_contexto(pergunta, verbetes, ctx)}]
     with st.chat_message("assistant"):
+        avisos_na_tela(provedor)
         try:
             resposta = st.write_stream(provedor.responder(prompts.sistema(nivel), mensagens))
         except ErroProvedor as e:
