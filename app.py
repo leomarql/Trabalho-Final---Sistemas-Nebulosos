@@ -13,6 +13,7 @@ PAGINAS = {
     "controle": st.Page("paginas/controle.py", title="Simulador de controle", icon="🎛️"),
     "gerador": st.Page("paginas/gerador.py", title="Gerador de exemplos", icon="✨"),
     "quiz": st.Page("paginas/quiz.py", title="Quiz e aplicações", icon="📝"),
+    "jogo": st.Page("paginas/jogo.py", title="Desafio do controlador", icon="🎮"),
     "tutor": st.Page("paginas/tutor.py", title="Tutor (chat)", icon="💬"),
     "validacao": st.Page("paginas/validacao.py", title="Validação da IA", icon="🔎"),
 }

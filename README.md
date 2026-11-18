@@ -34,7 +34,7 @@ pytest
 | Tutor (chat) com provedor trocável (offline, Claude, Gemini, OpenAI) e base de conhecimento conferida; também como chat flutuante em todas as páginas (fica aberto até ser minimizado), com a resposta gerada em segundo plano | pronto |
 | Quiz com valores sorteados e correção explicada; aplicações reais ligadas aos módulos | pronto |
 | Validação da IA: checkpoints rodados pelo app e registro das respostas da IA para conferência com o livro e os slides (CSV) | pronto |
-| Jogo: desafio de projetar um controlador nebuloso | em construção |
+| Jogo Desafio do controlador: 4 fases com história, regras e ganhos escolhidos pelo aluno, estrelas por IAE e sobressinal, comparação com o PI, vazamento e dicas (offline e da IA) | pronto |
 
 ### Modelo de linguagem
 
@@ -58,6 +58,7 @@ tutor_fuzzy/nucleo/         cálculo (sem interface e sem LLM)
   serializacao.py           sistema <-> JSON, com validação
   exemplos.py               gorjeta, climatização, controlador do EC3, Sugeno didático
 tutor_fuzzy/quiz/           questões sorteadas, banco conceitual e aplicações reais
+tutor_fuzzy/jogo/           fases, estrelas e dicas do Desafio do controlador
 tutor_fuzzy/controle/       plantas, controladores (nebuloso, PI, liga-desliga) e simulação
 tutor_fuzzy/explicacao/     textos offline e verificador de números
 tutor_fuzzy/llm/            provedores, prompts, base de conhecimento e gerador de exemplos

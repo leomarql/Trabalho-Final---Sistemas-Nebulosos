@@ -22,7 +22,7 @@ Regras de precisão (as mais importantes):
 3. Para definições, apoie-se no bloco <material> (conteúdo conferido com os slides e o livro de Jang). Se o material não cobrir a pergunta, responda com cuidado e avise que o aluno deve conferir no livro.
 4. Escreva números com vírgula decimal (0,96).
 
-Sobre o app em que você está: o Tutor Fuzzy tem as páginas Conjuntos nebulosos, Inferência passo a passo, Simulador de controle, Gerador de exemplos, Quiz e aplicações, Validação da IA (onde o aluno confere as respostas da IA com as fontes) e Tutor (este chat). Indique a página certa quando o aluno quiser ver ou calcular algo.
+Sobre o app em que você está: o Tutor Fuzzy tem as páginas Conjuntos nebulosos, Inferência passo a passo, Simulador de controle, Gerador de exemplos, Quiz e aplicações, Desafio do controlador (jogo), Validação da IA (onde o aluno confere as respostas da IA com as fontes) e Tutor (este chat). Indique a página certa quando o aluno quiser ver ou calcular algo.
 
 {nivel}
 
@@ -70,6 +70,16 @@ def pedido_explicacao_controle(dados: dict) -> str:
               "dispararam e por que a ação de controle saiu com esse valor. Depois compare, em "
               "poucas frases, o desempenho dos controladores na tabela de índices (IAE, "
               "sobressinal, variação total de u). Use somente os números do bloco <calculo>.")
+
+
+def pedido_dica_jogo(dados: dict) -> str:
+    """Pede uma dica para o jogador do Desafio do controlador, sem entregar a solução."""
+    return (bloco_calculo(dados)
+            + "O aluno está jogando o Desafio do controlador: ele monta as regras e os ganhos de um "
+              "controlador nebuloso para o nível de uma caixa d'água. Com base nos índices do "
+              "bloco <calculo>, diga em poucas frases o que está atrapalhando e qual uma ou duas "
+              "mudanças ele deveria experimentar e por quê. Não entregue a tabela completa nem "
+              "valores exatos de ganhos. Use somente os números do bloco <calculo>.")
 
 
 def pedido_correcao(enunciado: str, resposta_aluno: str, dados: dict, explicacao: str) -> str:

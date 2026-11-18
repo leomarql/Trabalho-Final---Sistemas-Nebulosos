@@ -35,10 +35,11 @@ with c1:
     st.page_link("paginas/validacao.py", label="Validação da IA", icon="🔎")
     st.caption("Checkpoints de precisão e conferência das respostas da IA com o livro e os slides.")
 with c2:
-    st.subheader("Em construção")
-    st.markdown("""
-- Jogo: desafio de projetar um controlador
-""")
+    st.subheader("Jogue")
+    st.page_link("paginas/jogo.py", label="Desafio do controlador", icon="🎮")
+    st.caption("Vila Nebulosa precisa de água: transforme o caderno de um operador em regras "
+               "nebulosas, vença o controlador PI e segure um vazamento. Quatro fases, até três "
+               "estrelas em cada.")
 
 st.divider()
 st.caption("Os resultados numéricos são conferidos por testes automáticos contra exemplos "

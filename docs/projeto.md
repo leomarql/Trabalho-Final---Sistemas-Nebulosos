@@ -3,7 +3,7 @@
 Enunciado: "Professor de IA: Sistemas Fuzzy Explicados por Inteligência Artificial
 Generativa" (prof. Walmir Caminhas). Formato escolhido: **programa computacional interativo**
 (formato 2), combinado com um **vídeo** de demonstração narrado pelo autor (formato 1), e com
-um **jogo** como módulo do programa (formato 4).
+um **jogo** como módulo do programa (formato 4, página Desafio do controlador).
 
 ## Os quatro temas do objetivo
 
@@ -11,7 +11,7 @@ um **jogo** como módulo do programa (formato 4).
 |---|---|
 | Conjuntos nebulosos | página Conjuntos nebulosos: funções de pertinência, clássico x nebuloso, α-cortes, t-normas, s-normas, complementos, modificadores |
 | Sistemas nebulosos | página Inferência passo a passo: Mamdani e Sugeno, cada passo explicado, superfície de controle; Gerador de exemplos |
-| Controle nebuloso | página Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante, explicação pela IA |
+| Controle nebuloso | página Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante, explicação pela IA; jogo Desafio do controlador |
 | Aplicações práticas | página Quiz e aplicações (aba Aplicações reais, com referências conferidas); Gerador de exemplos para qualquer tema |
 
 ## Funcionalidades pedidas no formato 2
@@ -61,7 +61,8 @@ e comenta os erros do Quiz.
 - **Ciclos de retorno no programa:**
   - o Gerador devolve os erros de validação ao modelo, que corrige o sistema;
   - o Quiz corrige na hora, explica e pode pedir à IA um comentário sobre o erro;
-  - a página Validação registra o veredito humano.
+  - a página Validação registra o veredito humano;
+  - o jogo dá estrelas e uma dica a cada tentativa, calculadas pelos índices da simulação, e pode pedir uma dica à IA.
 - **Ajustes pedidos pelo autor durante os testes:**
   - lista de modelos em vez de campo livre;
   - tempo máximo de espera do Gemini;
@@ -84,13 +85,12 @@ e comenta os erros do Quiz.
 | Precisão técnica | 40% | o programa calcula e a IA só explica; testes contra fontes; verificador de números; validação humana registrada |
 | Inovação pedagógica | 30% | explicação do caso que o aluno montou, no nível escolhido; gerador que valida a IA; quiz com valores sorteados; jogo |
 | Qualidade técnica | 20% | app publicado, modo offline, provedores trocáveis, testes automáticos |
-| Engajamento | 10% | experimentação imediata, jogo com fases e pontuação, vídeo narrado |
+| Engajamento | 10% | experimentação imediata; jogo com narrativa (a caixa d'água de Vila Nebulosa), fases e estrelas; vídeo narrado |
 
 ## O que ainda falta
 
 | Item | Responsável | Data prevista |
 |---|---|---|
-| Jogo "Desafio do controlador" | Claude | 25–26/11 |
 | Publicação no Streamlit Cloud | autor, com o passo a passo | 27/11 |
 | Validação humana de 5 a 10 respostas da IA na página Validação | autor | até 30/11 |
 | Vídeo narrado e relatório | autor | 28–30/11 |
