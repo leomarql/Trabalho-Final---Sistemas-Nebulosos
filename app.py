@@ -23,20 +23,10 @@ pagina = st.navigation(list(PAGINAS.values()))
 provedor, nivel = config_ia()
 st.session_state[CHAVE_IA_DA_EXECUCAO] = (provedor, nivel)
 
-# Chat flutuante no canto inferior direito (menos na própria página do Tutor).
+# Chat flutuante no canto inferior direito (menos na própria página do Tutor). Ele só fecha
+# pelo botão de minimizar, então dá para ler a conversa enquanto se mexe na página.
 if pagina.title != PAGINAS["tutor"].title:
-    st.html("""<style>
-    .st-key-chat_flutuante {position: fixed; right: 1.5rem; bottom: 1.25rem; z-index: 999990;
-                            width: auto !important;}
-    .st-key-chat_flutuante button {box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 999px;}
-    div[data-testid="stPopoverBody"]:has(.st-key-chat_flutuante_corpo) {width: min(440px, 92vw);}
-    </style>""")
-    rodando = chat.tarefa_atual() is not None
-    with st.container(key="chat_flutuante"):
-        with st.popover("💬 Tutor" + (" (respondendo...)" if rodando else ""), type="primary"):
-            with st.container(key="chat_flutuante_corpo"):
-                st.caption(f"Respondendo com: {provedor.nome}. A conversa é a mesma da página Tutor.")
-                chat.painel(provedor, nivel, pagina=pagina.title, compacto=True, prefixo="flutuante")
+    chat.flutuante(provedor, nivel, pagina.title)
 
 try:
     pagina.run()

@@ -19,6 +19,8 @@ from ..llm.provedores import ErroProvedor, ProvedorOffline
 CHAVE_CHAT = "chat"
 CHAVE_TAREFA = "chat_tarefa"
 CHAVE_CFG = "chat_cfg"
+CHAVE_ABERTO = "chat_flutuante_aberto"
+CHAVE_NOVA = "chat_resposta_nao_lida"
 INTERVALO = 0.6  # segundos entre atualizações da tela enquanto a resposta chega
 
 SUGESTOES = ["O que é um α-corte?", "Qual a diferença entre Mamdani e Sugeno?",
@@ -187,3 +189,60 @@ def painel(provedor, nivel: str, *, ctx: dict | None = None, pagina: str | None 
                   args=(f"{prefixo}_entrada",))
     if historico() and not compacto:
         st.button("Limpar conversa", key=f"{prefixo}_limpar", on_click=limpar, disabled=rodando)
+
+
+# --------------------------------------------------------------------------- chat flutuante
+def _css_flutuante() -> str:
+    escuro = getattr(st.context.theme, "type", None) == "dark"
+    fundo, borda = ("#0e1117", "rgba(250,250,250,.2)") if escuro else ("#ffffff", "rgba(49,51,63,.2)")
+    return f"""<style>
+    .st-key-chat_janela {{position: fixed; right: 1.25rem; bottom: 1rem; z-index: 999990;
+        width: min(430px, calc(100vw - 2rem)) !important; max-height: calc(100vh - 5rem);
+        overflow-y: auto; background: {fundo}; border: 1px solid {borda}; border-radius: .75rem;
+        padding: .6rem .9rem .9rem; box-shadow: 0 8px 28px rgba(0,0,0,.22);}}
+    .st-key-chat_botao {{position: fixed; right: 1.5rem; bottom: 1.25rem; z-index: 999990;
+        width: auto !important;}}
+    .st-key-chat_botao button {{box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 999px;}}
+    </style>"""
+
+
+def _abrir_flutuante(aberto: bool):
+    st.session_state[CHAVE_ABERTO] = aberto
+    if aberto:
+        st.session_state.pop(CHAVE_NOVA, None)
+
+
+def _botao_minimizado():
+    """Botão redondo do chat minimizado. Enquanto há resposta sendo gerada, ele se atualiza
+    sozinho para avisar quando ela chega, sem recarregar a página que o aluno está usando."""
+    if concluir_se_pronta():
+        st.session_state[CHAVE_NOVA] = True
+    if tarefa_atual() is not None:
+        rotulo = "💬 Tutor (respondendo...)"
+    elif st.session_state.get(CHAVE_NOVA):
+        rotulo = "💬 Tutor: resposta pronta"
+    else:
+        rotulo = "💬 Tutor"
+    with st.container(key="chat_botao"):
+        # dentro de um fragmento, o clique só reexecutaria o fragmento; o painel precisa da página toda
+        if st.button(rotulo, type="primary", key="chat_abrir",
+                     help="Abre o chat com o tutor. Ele fica aberto até você minimizar."):
+            _abrir_flutuante(True)
+            st.rerun()
+
+
+def flutuante(provedor, nivel: str, pagina: str):
+    """Chat no canto da tela, em qualquer página. Fica aberto até o aluno minimizar: diferente
+    de um popover, clicar na página não o fecha."""
+    st.html(_css_flutuante())
+    if not st.session_state.get(CHAVE_ABERTO, False):
+        rodando = tarefa_atual() is not None
+        st.fragment(_botao_minimizado, run_every=INTERVALO if rodando else None)()
+        return
+    with st.container(key="chat_janela"):
+        topo, botao = st.columns([3, 2], vertical_alignment="center")
+        topo.markdown("**💬 Tutor**")
+        botao.button("➖ Minimizar", key="chat_minimizar", width="stretch", on_click=_abrir_flutuante,
+                     args=(False,), help="Esconde o chat. A resposta continua sendo escrita.")
+        st.caption(f"Respondendo com: {provedor.nome}. A conversa é a mesma da página Tutor.")
+        painel(provedor, nivel, pagina=pagina, compacto=True, prefixo="flutuante")
