@@ -223,4 +223,8 @@ def buscar(pergunta: str, k: int = 3) -> list[Verbete]:
         if score > 0:
             pontos.append((score, v))
     pontos.sort(key=lambda t: -t[0])
-    return [v for _, v in pontos[:k]]
+    if not pontos:
+        return []
+    # só acompanha o primeiro quem tem pelo menos metade da pontuação dele
+    corte = pontos[0][0] / 2
+    return [v for sc, v in pontos[:k] if sc >= corte]
