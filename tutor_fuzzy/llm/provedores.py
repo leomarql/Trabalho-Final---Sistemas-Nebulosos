@@ -103,40 +103,97 @@ class ProvedorClaude(Provedor):
 
 
 # ---------------------------------------------------------------------------
+# Modelos do plano gratuito do Google AI Studio, do preferido para o reserva (lista oficial
+# conferida em 18/11/2026). Os modelos 2.5 só atendem quem já os usava, e o apelido
+# "gemini-flash-latest" nem sempre funciona com chaves novas.
+MODELOS_GEMINI = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")
+
+
+def _codigo_erro(e: Exception) -> int | None:
+    codigo = getattr(e, "code", None)
+    if isinstance(codigo, int):
+        return codigo
+    import re
+    m = re.match(r"\s*(\d{3})\b", str(e))
+    return int(m.group(1)) if m else None
+
+
+def _modelo_indisponivel(e: Exception) -> bool:
+    return _codigo_erro(e) == 404 or "NOT_FOUND" in str(e)
+
+
 @dataclass
 class ProvedorGemini(Provedor):
     chave: str | None = None
-    modelo: str = field(default_factory=lambda: os.environ.get("TUTOR_GEMINI_MODELO", "gemini-flash-latest"))
+    modelo: str = field(default_factory=lambda: os.environ.get("TUTOR_GEMINI_MODELO", MODELOS_GEMINI[0]))
     nome: str = "Gemini (Google)"
+    reserva: bool = True          # tenta os outros modelos gratuitos se este não existir para a chave
+    modelo_usado: str | None = None
 
-    def responder(self, sistema, mensagens, max_tokens=2000):
+    def _cliente(self):
         try:
             from google import genai
-            from google.genai import types
         except ImportError as e:
             raise ErroProvedor("instale o pacote 'google-genai' (pip install google-genai)") from e
         chave = self.chave or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        client = genai.Client(api_key=chave)
+        return genai.Client(api_key=chave)
+
+    def modelos_disponiveis(self, client=None) -> list[str]:
+        """Modelos Gemini de texto que esta chave pode usar (lista vazia se a consulta falhar)."""
+        try:
+            client = client or self._cliente()
+            nomes = []
+            for m in client.models.list():
+                acoes = m.supported_actions or []
+                nome = (m.name or "").removeprefix("models/")
+                if nome.startswith("gemini") and "generateContent" in acoes:
+                    nomes.append(nome)
+            return sorted(nomes)
+        except Exception:
+            return []
+
+    def _traduzir(self, e: Exception) -> ErroProvedor:
+        msg, codigo = str(e), _codigo_erro(e)
+        if "API_KEY_INVALID" in msg or "API key not valid" in msg:
+            return ErroProvedor("chave do Gemini inválida; confira se copiou a chave inteira do Google AI Studio")
+        if codigo == 429 or "RESOURCE_EXHAUSTED" in msg:
+            return ErroProvedor("limite gratuito do Gemini atingido; espere um minuto e tente de novo")
+        if codigo == 403 or "PERMISSION_DENIED" in msg:
+            return ErroProvedor("esta chave não tem permissão para usar a API do Gemini; crie uma chave "
+                                "nova no Google AI Studio")
+        return ErroProvedor(f"erro no Gemini ({codigo or 'sem código'}): {msg[:300]}")
+
+    def responder(self, sistema, mensagens, max_tokens=2000):
+        try:
+            from google.genai import types
+        except ImportError as e:
+            raise ErroProvedor("instale o pacote 'google-genai' (pip install google-genai)") from e
+        client = self._cliente()
         conteudo = [types.Content(role="model" if m["role"] == "assistant" else "user",
                                   parts=[types.Part(text=m["content"])]) for m in mensagens]
-        try:
-            for parte in client.models.generate_content_stream(
-                    model=self.modelo, contents=conteudo,
-                    config=types.GenerateContentConfig(system_instruction=sistema,
-                                                       max_output_tokens=max_tokens)):
-                if parte.text:
-                    yield parte.text
-        except Exception as e:  # o SDK do Google não tem uma hierarquia de erros estável
-            msg = str(e)
-            if "API_KEY_INVALID" in msg or "API key not valid" in msg:
-                raise ErroProvedor("chave do Gemini inválida; confira a chave no Google AI Studio") from e
-            if "NOT_FOUND" in msg or "404" in msg:
-                raise ErroProvedor(f"o modelo '{self.modelo}' não está disponível para esta chave; "
-                                   "use 'gemini-flash-latest' no campo Modelo") from e
-            if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
-                raise ErroProvedor("limite gratuito do Gemini atingido; espere um minuto e tente "
-                                   "de novo") from e
-            raise ErroProvedor(f"erro no Gemini: {msg[:300]}") from e
+        config = types.GenerateContentConfig(system_instruction=sistema, max_output_tokens=max_tokens)
+        candidatos = [self.modelo] + ([m for m in MODELOS_GEMINI if m != self.modelo] if self.reserva else [])
+        for modelo in candidatos:
+            produziu = False
+            try:
+                for parte in client.models.generate_content_stream(model=modelo, contents=conteudo,
+                                                                   config=config):
+                    if parte.text:
+                        produziu = True
+                        yield parte.text
+                self.modelo_usado = modelo
+                return
+            except ErroProvedor:
+                raise
+            except Exception as e:  # o SDK do Google não tem uma hierarquia de erros estável
+                if _modelo_indisponivel(e) and not produziu:
+                    continue  # tenta o próximo modelo gratuito
+                raise self._traduzir(e) from e
+        disponiveis = self.modelos_disponiveis(client)
+        dica = (" Modelos liberados para esta chave: " + ", ".join(disponiveis[:12])
+                + ". Escreva um deles no campo Modelo da barra lateral.") if disponiveis else ""
+        raise ErroProvedor("nenhum destes modelos está disponível para esta chave: "
+                           + ", ".join(candidatos) + "." + dica)
 
 
 # ---------------------------------------------------------------------------
@@ -165,7 +222,7 @@ class ProvedorOpenAI(Provedor):
 
 # ---------------------------------------------------------------------------
 # O Gemini vem primeiro entre os provedores online porque a chave do Google AI Studio é
-# gratuita. "gemini-flash-latest" é um apelido que o Google aponta sempre para o Flash atual.
+# gratuita.
 PROVEDORES = {
     "offline": ("Offline (sem chave de API)", ProvedorOffline, None),
     "gemini": ("Gemini (Google)", ProvedorGemini, "GEMINI_API_KEY"),
@@ -173,7 +230,7 @@ PROVEDORES = {
     "openai": ("OpenAI", ProvedorOpenAI, "OPENAI_API_KEY"),
 }
 
-MODELOS_PADRAO = {"gemini": "gemini-flash-latest", "claude": "claude-opus-5-5", "openai": "gpt-4.1-mini"}
+MODELOS_PADRAO = {"gemini": MODELOS_GEMINI[0], "claude": "claude-opus-5-5", "openai": "gpt-4.1-mini"}
 
 
 def criar(nome: str, chave: str | None = None, modelo: str | None = None) -> Provedor:

@@ -22,6 +22,8 @@ Regras de precisão (as mais importantes):
 3. Para definições, apoie-se no bloco <material> (conteúdo conferido com os slides e o livro de Jang). Se o material não cobrir a pergunta, responda com cuidado e avise que o aluno deve conferir no livro.
 4. Escreva números com vírgula decimal (0,96).
 
+Sobre o app em que você está: o Tutor Fuzzy tem as páginas Conjuntos nebulosos, Inferência passo a passo, Simulador de controle, Gerador de exemplos, Quiz e aplicações, e Tutor (este chat). Indique a página certa quando o aluno quiser ver ou calcular algo.
+
 {nivel}
 
 Seja didático e direto. Prefira parágrafos curtos e listas quando ajudarem."""

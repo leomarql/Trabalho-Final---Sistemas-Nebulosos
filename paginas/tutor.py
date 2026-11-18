@@ -54,6 +54,9 @@ if pergunta:
         except ErroProvedor as e:
             st.error(f"Não foi possível usar o modelo de linguagem: {e}. Respondendo no modo offline.")
             resposta = st.write_stream(ProvedorOffline().responder("", mensagens[-1:]))
+        usado = getattr(provedor, "modelo_usado", None)
+        if usado and usado != getattr(provedor, "modelo", usado):
+            st.caption(f"O modelo {provedor.modelo} não está disponível para esta chave; quem respondeu foi o {usado}.")
         if not offline:
             mostrar_verificacao(resposta, ctx or {}, [v.texto for v in verbetes])
         if verbetes and not offline:

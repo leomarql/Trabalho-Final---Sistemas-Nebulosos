@@ -55,5 +55,10 @@ continua funcionando.
 
 ## Modelo usado
 
-O padrão é `gemini-flash-latest`, um apelido que o Google aponta sempre para a versão Flash mais
-recente. Dá para trocar no campo **Modelo** da barra lateral.
+O padrão é `gemini-3.8-flash`, que está no plano gratuito do Google AI Studio. Se esse modelo não
+estiver liberado para a sua chave, o app tenta sozinho `gemini-3.6-flash` e depois
+`gemini-3.5-flash-lite`, e avisa qual respondeu. Se nenhum funcionar, a mensagem de erro lista os
+modelos que a sua chave pode usar; escreva um deles no campo **Modelo** da barra lateral.
+
+Os modelos 2.5 (por exemplo `gemini-2.5-flash`) só atendem quem já os usava antes, e o apelido
+`gemini-flash-latest` nem sempre funciona com chaves novas. Por isso não são o padrão.
