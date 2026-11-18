@@ -31,7 +31,7 @@ pytest
 | Inferência passo a passo: Mamdani e Sugeno, com explicação de cada passo, superfície de controle e explicação por IA | pronto |
 | Simulador de controle: tanque de nível e processo do EC3, nebuloso x PI x liga-desliga, regras ativas em cada instante | pronto |
 | Gerador de exemplos: a IA propõe um sistema em JSON, o programa valida, devolve os erros para correção e executa | pronto |
-| Tutor (chat) com provedor trocável (offline, Claude, Gemini, OpenAI) e base de conhecimento conferida; também como chat flutuante em todas as páginas, com a resposta gerada em segundo plano | pronto |
+| Tutor (chat) com provedor trocável (offline, Claude, Gemini, OpenAI) e base de conhecimento conferida; também como chat flutuante em todas as páginas (fica aberto até ser minimizado), com a resposta gerada em segundo plano | pronto |
 | Quiz com valores sorteados e correção explicada; aplicações reais ligadas aos módulos | pronto |
 | Jogo: desafio de projetar um controlador nebuloso | em construção |
 

@@ -60,6 +60,9 @@ def test_falha_do_provedor_cai_no_offline_com_aviso():
 def test_chat_flutuante_nas_outras_paginas():
     at = AppTest.from_file("../app.py", default_timeout=60).run()
     assert not at.exception, [e.value for e in at.exception]
+    # começa minimizado: só o botão redondo
+    assert not [c for c in at.chat_input if c.key == "flutuante_entrada"]
+    at.button(key="chat_abrir").click().run()
     assert at.chat_input(key="flutuante_entrada") is not None
     at.chat_input(key="flutuante_entrada").set_value("O que é uma s-norma?").run()
     assert not at.exception, [e.value for e in at.exception]
@@ -69,3 +72,11 @@ def test_chat_flutuante_nas_outras_paginas():
     at.switch_page("paginas/tutor.py").run()
     assert not at.exception
     assert any("s-norma" in m.value for m in at.markdown)
+
+    # continua aberto em outra página e numa nova execução; só fecha pelo botão de minimizar
+    at.switch_page("paginas/conjuntos.py").run()
+    assert not at.exception
+    assert at.chat_input(key="flutuante_entrada") is not None
+    at.button(key="chat_minimizar").click().run()
+    assert not [c for c in at.chat_input if c.key == "flutuante_entrada"]
+    assert at.button(key="chat_abrir").label == "💬 Tutor"

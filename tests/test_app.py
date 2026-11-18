@@ -63,7 +63,7 @@ def test_quiz_corrige():
     assert len(radios) == len(escolhas)
     for r, q in zip(radios, escolhas):
         r.set_value(q.opcoes[0])
-    at.button[1].click().run()  # 0 = Novo quiz, 1 = Corrigir (form)
+    next(b for b in at.button if b.label == "Corrigir").click().run()
     assert not at.exception, [e.value for e in at.exception]
     acertos_esperados = len(numericas) + sum(q.resposta == 0 for q in questoes if q.tipo == "escolha")
     assert any(m.value.startswith(f"{acertos_esperados} de 6 certas") for m in at.subheader)
