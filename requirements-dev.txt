@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8.0
+scikit-fuzzy>=0.5   # implementação independente usada como checkpoint nos testes
+networkx>=3.0       # exigido pelo scikit_fuzzy.control
