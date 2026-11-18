@@ -4,7 +4,7 @@ import streamlit as st
 
 from tutor_fuzzy.explicacao import explicar_mamdani, explicar_sugeno
 from tutor_fuzzy.explicacao.formato import num
-from tutor_fuzzy.llm.gerador import gerar
+from tutor_fuzzy.llm.gerador import gerar, gerar_offline
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
 from tutor_fuzzy.ui import graficos as gr
 from tutor_fuzzy.ui.ia import config_ia
@@ -29,7 +29,9 @@ if c3.button("Gerar", type="primary", width="stretch"):
         try:
             st.session_state["geracao"] = gerar(provedor, tema, tipo)
         except ErroProvedor as e:
-            st.error(f"Não foi possível usar o modelo de linguagem: {e}")
+            st.warning(f"Não foi possível usar o modelo de linguagem: {e}. Enquanto isso, mostro o "
+                       "modelo pronto do modo offline mais próximo do tema.", icon="⚠️")
+            st.session_state["geracao"] = gerar_offline(tema, tipo)
 
 res = st.session_state.get("geracao")
 if res is None:

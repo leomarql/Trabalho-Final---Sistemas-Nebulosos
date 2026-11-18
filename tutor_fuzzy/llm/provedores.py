@@ -97,7 +97,9 @@ class ProvedorClaude(Provedor):
         except anthropic.RateLimitError as e:
             raise ErroProvedor("limite de uso da API atingido; tente de novo em instantes") from e
         except anthropic.APIStatusError as e:
-            raise ErroProvedor(f"erro da API da Anthropic ({e.status_code}): {e.message}") from e
+            raise ErroProvedor("os servidores da Anthropic estão sobrecarregados agora; tente de novo "
+                               "em alguns minutos" if e.status_code in (500, 502, 503, 529) else
+                               f"a API da Anthropic devolveu um erro (código {e.status_code})") from e
         except anthropic.APIConnectionError as e:
             raise ErroProvedor("sem conexão com a API da Anthropic") from e
 
@@ -118,8 +120,41 @@ def _codigo_erro(e: Exception) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def _modelo_indisponivel(e: Exception) -> bool:
-    return _codigo_erro(e) == 404 or "NOT_FOUND" in str(e)
+def _tipo_falha(e: Exception) -> str:
+    """Classifica um erro do Gemini.
+
+    "chave": chave inválida ou sem permissão (não adianta tentar outro modelo);
+    "modelo": o modelo não existe para esta chave;
+    "cota": limite gratuito do modelo (a cota é por modelo, então vale tentar outro);
+    "instavel": servidor sobrecarregado, erro interno ou falha de rede (vale esperar e repetir);
+    "outro": qualquer outra coisa.
+    """
+    msg, codigo = str(e), _codigo_erro(e)
+    if "API_KEY_INVALID" in msg or "API key not valid" in msg or codigo in (401, 403) \
+            or "PERMISSION_DENIED" in msg:
+        return "chave"
+    if codigo == 404 or "NOT_FOUND" in msg:
+        return "modelo"
+    if codigo == 429 or "RESOURCE_EXHAUSTED" in msg:
+        return "cota"
+    if codigo in (500, 502, 503, 504) or "UNAVAILABLE" in msg or "DEADLINE_EXCEEDED" in msg:
+        return "instavel"
+    nome = type(e).__name__.lower()
+    if isinstance(e, (ConnectionError, TimeoutError, OSError)) or any(
+            t in nome for t in ("connect", "timeout", "network", "remoteprotocol", "readerror")):
+        return "instavel"
+    return "outro"
+
+
+_AVISOS_GEMINI = {
+    "chave": "a chave do Gemini foi recusada. Confira se copiou a chave inteira do Google AI Studio "
+             "ou crie uma nova",
+    "cota": "o limite gratuito do Gemini foi atingido em todos os modelos tentados. Espere um "
+            "minuto e pergunte de novo",
+    "instavel": "os servidores do Gemini estão sobrecarregados ou fora do ar agora. Tentei de novo "
+                "e também outros modelos gratuitos, sem sucesso. Espere alguns minutos e pergunte "
+                "de novo",
+}
 
 
 @dataclass
@@ -127,7 +162,10 @@ class ProvedorGemini(Provedor):
     chave: str | None = None
     modelo: str = field(default_factory=lambda: os.environ.get("TUTOR_GEMINI_MODELO", MODELOS_GEMINI[0]))
     nome: str = "Gemini (Google)"
-    reserva: bool = True          # tenta os outros modelos gratuitos se este não existir para a chave
+    reserva: bool = True          # tenta os outros modelos gratuitos se este falhar
+    repeticoes: int = 2           # novas tentativas no mesmo modelo quando o servidor está instável
+    espera_base: float = 1.0      # segundos; dobra a cada nova tentativa (1 s, 2 s)
+    espera: object = field(default=None, repr=False)  # função de espera (os testes trocam)
     modelo_usado: str | None = None
 
     def _cliente(self):
@@ -152,16 +190,9 @@ class ProvedorGemini(Provedor):
         except Exception:
             return []
 
-    def _traduzir(self, e: Exception) -> ErroProvedor:
-        msg, codigo = str(e), _codigo_erro(e)
-        if "API_KEY_INVALID" in msg or "API key not valid" in msg:
-            return ErroProvedor("chave do Gemini inválida; confira se copiou a chave inteira do Google AI Studio")
-        if codigo == 429 or "RESOURCE_EXHAUSTED" in msg:
-            return ErroProvedor("limite gratuito do Gemini atingido; espere um minuto e tente de novo")
-        if codigo == 403 or "PERMISSION_DENIED" in msg:
-            return ErroProvedor("esta chave não tem permissão para usar a API do Gemini; crie uma chave "
-                                "nova no Google AI Studio")
-        return ErroProvedor(f"erro no Gemini ({codigo or 'sem código'}): {msg[:300]}")
+    def _esperar(self, segundos: float):
+        import time
+        (self.espera or time.sleep)(segundos)
 
     def responder(self, sistema, mensagens, max_tokens=2000):
         try:
@@ -173,27 +204,44 @@ class ProvedorGemini(Provedor):
                                   parts=[types.Part(text=m["content"])]) for m in mensagens]
         config = types.GenerateContentConfig(system_instruction=sistema, max_output_tokens=max_tokens)
         candidatos = [self.modelo] + ([m for m in MODELOS_GEMINI if m != self.modelo] if self.reserva else [])
+        falhas: list[str] = []
+        self.modelo_usado = None
         for modelo in candidatos:
-            produziu = False
-            try:
-                for parte in client.models.generate_content_stream(model=modelo, contents=conteudo,
-                                                                   config=config):
-                    if parte.text:
-                        produziu = True
-                        yield parte.text
-                self.modelo_usado = modelo
-                return
-            except ErroProvedor:
-                raise
-            except Exception as e:  # o SDK do Google não tem uma hierarquia de erros estável
-                if _modelo_indisponivel(e) and not produziu:
-                    continue  # tenta o próximo modelo gratuito
-                raise self._traduzir(e) from e
-        disponiveis = self.modelos_disponiveis(client)
-        dica = (" Modelos liberados para esta chave: " + ", ".join(disponiveis[:12])
-                + ". Escreva um deles no campo Modelo da barra lateral.") if disponiveis else ""
-        raise ErroProvedor("nenhum destes modelos está disponível para esta chave: "
-                           + ", ".join(candidatos) + "." + dica)
+            for tentativa in range(self.repeticoes + 1):
+                produziu = False
+                try:
+                    for parte in client.models.generate_content_stream(model=modelo, contents=conteudo,
+                                                                       config=config):
+                        if parte.text:
+                            produziu = True
+                            yield parte.text
+                    self.modelo_usado = modelo
+                    return
+                except ErroProvedor:
+                    raise
+                except Exception as e:  # o SDK do Google não tem uma hierarquia de erros estável
+                    tipo = _tipo_falha(e)
+                    if produziu:  # o texto já começou a aparecer: não dá para trocar de modelo
+                        yield "\n\n*(A resposta foi interrompida por uma falha no Gemini.)*"
+                        return
+                    if tipo == "chave":
+                        raise ErroProvedor(_AVISOS_GEMINI["chave"]) from e
+                    if tipo == "outro":
+                        raise ErroProvedor(f"o Gemini devolveu um erro inesperado (código "
+                                           f"{_codigo_erro(e) or 'desconhecido'})") from e
+                    if tipo == "instavel" and tentativa < self.repeticoes:
+                        self._esperar(self.espera_base * 2 ** tentativa)
+                        continue
+                    falhas.append(tipo)
+                    break  # próximo modelo
+        if falhas and all(f == "modelo" for f in falhas):
+            disponiveis = self.modelos_disponiveis(client)
+            dica = (" Modelos liberados para esta chave: " + ", ".join(disponiveis[:12])
+                    + ". Escreva um deles no campo Modelo da barra lateral.") if disponiveis else ""
+            raise ErroProvedor("nenhum destes modelos está disponível para esta chave: "
+                               + ", ".join(candidatos) + "." + dica)
+        causa = "instavel" if "instavel" in falhas else "cota"
+        raise ErroProvedor(_AVISOS_GEMINI[causa])
 
 
 # ---------------------------------------------------------------------------
@@ -216,8 +264,16 @@ class ProvedorOpenAI(Provedor):
             for ev in stream:
                 if ev.choices and ev.choices[0].delta.content:
                     yield ev.choices[0].delta.content
+        except openai.AuthenticationError as e:
+            raise ErroProvedor("chave da OpenAI inválida") from e
+        except openai.RateLimitError as e:
+            raise ErroProvedor("limite de uso da OpenAI atingido; espere um pouco e tente de novo") from e
+        except openai.APIConnectionError as e:
+            raise ErroProvedor("sem conexão com a API da OpenAI") from e
+        except openai.APIStatusError as e:
+            raise ErroProvedor(f"a OpenAI devolveu um erro (código {e.status_code})") from e
         except openai.OpenAIError as e:
-            raise ErroProvedor(f"erro na OpenAI: {e}") from e
+            raise ErroProvedor("erro inesperado na OpenAI") from e
 
 
 # ---------------------------------------------------------------------------

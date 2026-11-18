@@ -57,7 +57,10 @@ continua funcionando.
 
 O padrão é `gemini-3.8-flash`, que está no plano gratuito do Google AI Studio. Se esse modelo não
 estiver liberado para a sua chave, o app tenta sozinho `gemini-3.6-flash` e depois
-`gemini-3.5-flash-lite`, e avisa qual respondeu. Se nenhum funcionar, a mensagem de erro lista os
+`gemini-3.5-flash-lite`, e avisa qual respondeu. O mesmo vale quando o Google responde que o
+modelo está sobrecarregado (erro 503) ou que o limite gratuito acabou (erro 429): o app espera um
+pouco, tenta de novo e passa para o próximo modelo. Só se todos falharem é que a resposta vem do
+modo offline, com um aviso em português. Se nenhum funcionar, a mensagem de erro lista os
 modelos que a sua chave pode usar; escreva um deles no campo **Modelo** da barra lateral.
 
 Os modelos 2.5 (por exemplo `gemini-2.5-flash`) só atendem quem já os usava antes, e o apelido

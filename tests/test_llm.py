@@ -82,17 +82,28 @@ class _Modelo:
         self.name, self.supported_actions = name, list(acoes)
 
 
-class _ClienteFalso:
-    """Imita client.models do google-genai: só os modelos em `existem` respondem."""
+class _Erro503(Exception):
+    code = 503
 
-    def __init__(self, existem, erro=None):
+    def __str__(self):
+        return "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'high demand'}}"
+
+
+class _ClienteFalso:
+    """Imita client.models do google-genai: só os modelos em `existem` respondem, e
+    `falhas[modelo]` é a fila de erros que esse modelo levanta antes de responder."""
+
+    def __init__(self, existem, erro=None, falhas=None):
         self.existem, self.erro, self.pedidos = set(existem), erro, []
+        self.falhas = {m: list(v) for m, v in (falhas or {}).items()}
         self.models = self
 
     def generate_content_stream(self, model, contents, config):
         self.pedidos.append(model)
         if self.erro:
             raise self.erro
+        if self.falhas.get(model):
+            raise self.falhas[model].pop(0)
         if model not in self.existem:
             raise _Erro404()
         yield _Parte("Olá ")
@@ -103,9 +114,9 @@ class _ClienteFalso:
             _Modelo("models/text-embedding-004", ("embedContent",))]
 
 
-def _gemini(monkeypatch, cliente, **kw):
+def _gemini(monkeypatch, cliente, esperas=None, **kw):
     from tutor_fuzzy.llm.provedores import ProvedorGemini
-    p = ProvedorGemini(chave="falsa", **kw)
+    p = ProvedorGemini(chave="falsa", espera=(esperas.append if esperas is not None else lambda s: None), **kw)
     monkeypatch.setattr(p, "_cliente", lambda: cliente)
     return p
 
@@ -137,12 +148,66 @@ def test_gemini_lista_modelos_da_chave_quando_nenhum_existe(monkeypatch):
     assert msg.count("gemini-x") == 1  # não manda usar o mesmo nome que falhou
 
 
-def test_gemini_erro_de_limite_nao_troca_de_modelo(monkeypatch):
-    from tutor_fuzzy.llm.provedores import ErroProvedor
-    cli = _ClienteFalso({"gemini-3.8-flash"}, erro=_Erro429("429 RESOURCE_EXHAUSTED"))
-    p = _gemini(monkeypatch, cli)
-    with pytest.raises(ErroProvedor, match="limite gratuito"):
+def test_gemini_repete_com_espera_quando_o_servidor_esta_sobrecarregado(monkeypatch):
+    esperas = []
+    cli = _ClienteFalso({"gemini-3.8-flash"}, falhas={"gemini-3.8-flash": [_Erro503(), _Erro503()]})
+    p = _gemini(monkeypatch, cli, esperas)
+    assert p.texto("s", [{"role": "user", "content": "oi"}]) == "Olá do gemini-3.8-flash"
+    assert cli.pedidos == ["gemini-3.8-flash"] * 3 and esperas == [1.0, 2.0]
+
+
+def test_gemini_troca_de_modelo_quando_um_continua_sobrecarregado(monkeypatch):
+    esperas = []
+    cli = _ClienteFalso({"gemini-3.8-flash", "gemini-3.6-flash"},
+                        falhas={"gemini-3.8-flash": [_Erro503()] * 3})
+    p = _gemini(monkeypatch, cli, esperas)
+    assert p.texto("s", [{"role": "user", "content": "oi"}]) == "Olá do gemini-3.6-flash"
+    assert cli.pedidos == ["gemini-3.8-flash"] * 3 + ["gemini-3.6-flash"]
+    assert p.modelo_usado == "gemini-3.6-flash"
+
+
+def test_gemini_troca_de_modelo_no_limite_gratuito_sem_esperar(monkeypatch):
+    esperas = []
+    cli = _ClienteFalso({"gemini-3.8-flash", "gemini-3.6-flash"},
+                        falhas={"gemini-3.8-flash": [_Erro429("429 RESOURCE_EXHAUSTED")]})
+    p = _gemini(monkeypatch, cli, esperas)
+    assert p.texto("s", [{"role": "user", "content": "oi"}]) == "Olá do gemini-3.6-flash"
+    assert esperas == []
+
+
+def test_gemini_falha_de_rede_conta_como_instavel(monkeypatch):
+    cli = _ClienteFalso({"gemini-3.8-flash"},
+                        falhas={"gemini-3.8-flash": [ConnectionError("conexão recusada")]})
+    p = _gemini(monkeypatch, cli, [])
+    assert p.texto("s", [{"role": "user", "content": "oi"}]) == "Olá do gemini-3.8-flash"
+
+
+def test_gemini_aviso_em_portugues_quando_tudo_falha(monkeypatch):
+    from tutor_fuzzy.llm.provedores import MODELOS_GEMINI, ErroProvedor
+    cli = _ClienteFalso(set(MODELOS_GEMINI), erro=_Erro503())
+    p = _gemini(monkeypatch, cli, [])
+    with pytest.raises(ErroProvedor) as e:
         p.texto("s", [{"role": "user", "content": "oi"}])
+    msg = str(e.value)
+    assert "sobrecarregados" in msg and "{" not in msg and "UNAVAILABLE" not in msg
+    assert len(cli.pedidos) == 3 * len(MODELOS_GEMINI)
+    cli = _ClienteFalso(set(MODELOS_GEMINI), erro=_Erro429("429 RESOURCE_EXHAUSTED"))
+    with pytest.raises(ErroProvedor, match="limite gratuito"):
+        _gemini(monkeypatch, cli, []).texto("s", [{"role": "user", "content": "oi"}])
+
+
+def test_gemini_chave_invalida_para_na_hora(monkeypatch):
+    from tutor_fuzzy.llm.provedores import ErroProvedor
+
+    class _Erro400(Exception):
+        code = 400
+
+        def __str__(self):
+            return "400 INVALID_ARGUMENT. API key not valid. Please pass a valid API key."
+
+    cli = _ClienteFalso({"gemini-3.8-flash"}, erro=_Erro400())
+    with pytest.raises(ErroProvedor, match="chave do Gemini foi recusada"):
+        _gemini(monkeypatch, cli, []).texto("s", [{"role": "user", "content": "oi"}])
     assert cli.pedidos == ["gemini-3.8-flash"]
 
 
