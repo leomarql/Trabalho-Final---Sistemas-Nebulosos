@@ -7,10 +7,10 @@ from tutor_fuzzy.explicacao.formato import num
 from tutor_fuzzy.llm.gerador import gerar, gerar_offline
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
 from tutor_fuzzy.ui import graficos as gr
-from tutor_fuzzy.ui.ia import avisos_na_tela, config_ia
+from tutor_fuzzy.ui.ia import avisos_na_tela, ia_da_pagina
 
 st.title("Gerador de exemplos")
-provedor, nivel = config_ia()
+provedor, nivel = ia_da_pagina()
 st.markdown(
     "Descreva um problema e a IA propõe um sistema nebuloso para ele. **O programa confere tudo "
     "antes de executar**: tipos de função, ordem dos parâmetros, universos e regras. Se algo estiver "

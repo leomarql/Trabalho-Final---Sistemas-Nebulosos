@@ -14,10 +14,10 @@ from tutor_fuzzy.nucleo.serializacao import sistema_de_dict, sistema_para_dict
 from tutor_fuzzy.nucleo.sistemas import AGREGACOES, IMPLICACOES
 from tutor_fuzzy.llm.provedores import ProvedorOffline
 from tutor_fuzzy.ui import graficos as gr
-from tutor_fuzzy.ui.ia import config_ia, explicar_rastro
+from tutor_fuzzy.ui.ia import ia_da_pagina, explicar_rastro
 
 st.title("Inferência passo a passo")
-provedor, nivel_ia = config_ia()
+provedor, nivel_ia = ia_da_pagina()
 
 c1, c2 = st.columns([1, 2])
 gerado = st.session_state.get("sistema_gerado")
