@@ -50,6 +50,15 @@ def config_ia():
     return criar(escolha, chave, modelo), nivel
 
 
+CHAVE_IA_DA_EXECUCAO = "_ia_desta_execucao"
+
+
+def ia_da_pagina():
+    """(provedor, nível) para uma página. Dentro do app, a barra lateral já foi desenhada pelo
+    app.py nesta execução; rodando a página sozinha (testes), desenha aqui."""
+    return st.session_state.get(CHAVE_IA_DA_EXECUCAO) or config_ia()
+
+
 OUTRO = "Outro (digitar o nome)"
 
 

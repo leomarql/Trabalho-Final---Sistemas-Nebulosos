@@ -6,10 +6,10 @@ from tutor_fuzzy.llm import prompts
 from tutor_fuzzy.llm.provedores import ErroProvedor, ProvedorOffline
 from tutor_fuzzy.quiz.aplicacoes import APLICACOES
 from tutor_fuzzy.quiz.questoes import GERADORES, ler_numero, montar_quiz, nota
-from tutor_fuzzy.ui.ia import avisos_na_tela, config_ia, mostrar_verificacao
+from tutor_fuzzy.ui.ia import avisos_na_tela, ia_da_pagina, mostrar_verificacao
 
 st.title("Quiz e aplicações reais")
-provedor, nivel = config_ia()
+provedor, nivel = ia_da_pagina()
 
 aba_quiz, aba_apl = st.tabs(["Quiz", "Aplicações reais"])
 
