@@ -1,0 +1,9 @@
+[project]
+name = "tutor-fuzzy"
+version = "0.1.0"
+description = "Tutor Fuzzy: sistemas nebulosos explicados com IA generativa (UFMG)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:skfuzzy.*"]
