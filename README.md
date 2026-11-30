@@ -9,6 +9,12 @@ inferência, defuzzificação, simulação) é feita por código testado. O text
 por um modelo de linguagem, recebe só o rastro desse cálculo, e um verificador automático
 aponta qualquer número citado que o programa não tenha calculado.
 
+## App publicado
+
+**Link:** _(preencher depois da publicação: `https://<nome>.streamlit.app`)_
+
+Vídeo de demonstração: _(preencher: link do vídeo)_
+
 ## Como executar
 
 ```bash
@@ -22,6 +28,14 @@ Para os testes (checkpoints de precisão):
 pip install -r requirements-dev.txt
 pytest
 ```
+
+## Publicar no Streamlit Community Cloud
+
+Passo a passo curto em [docs/publicar.md](docs/publicar.md): entrar em
+<https://share.streamlit.io> com o GitHub, criar o app (`main`, `app.py`, Python 3.13) e colar
+`GEMINI_API_KEY = "..."` em **Advanced settings → Secrets**. A chave fica só nos Secrets do
+Streamlit; o código a lê por `st.secrets` e o arquivo local `.streamlit/secrets.toml` é ignorado
+pelo git.
 
 ## Módulos
 

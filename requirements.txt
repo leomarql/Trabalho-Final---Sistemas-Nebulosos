@@ -1,5 +1,7 @@
-streamlit>=1.50
-numpy>=1.26
-pandas>=2.0
-plotly>=5.20
-google-genai>=1.0   # provedor de IA padrão do modo online (Gemini)
+# Versões fixas, testadas juntas (247 testes) em 30/11/2026. O Streamlit Community Cloud
+# instala exatamente estas, então o app publicado se comporta como o testado.
+streamlit==1.67.0
+numpy==2.5.5
+pandas==3.1.1
+plotly==7.2.0
+google-genai==3.6.1   # provedor de IA padrão do modo online (Gemini)

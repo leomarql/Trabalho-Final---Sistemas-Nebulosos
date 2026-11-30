@@ -3,3 +3,10 @@ primaryColor = "#2a78d6"
 
 [server]
 headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# esconde o menu de desenvolvedor (botão Deploy, rerun etc.) para quem só usa o app
+toolbarMode = "viewer"

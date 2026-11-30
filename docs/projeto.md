@@ -44,7 +44,7 @@ e comenta os erros do Quiz.
 
 **3. Validação de conteúdo.**
 
-- **Checkpoints críticos.** Mais de 230 testes (234 hoje) automáticos comparam o cálculo com contas à
+- **Checkpoints críticos.** Mais de 250 testes automáticos (251 em 30/11) comparam o cálculo com contas à
   mão, o exercício dos slides, resultados analíticos, o EC3 e o scikit-fuzzy
   ([checkpoints.md](checkpoints.md)). A página **Validação da IA** roda os principais na
   hora.
@@ -91,6 +91,7 @@ e comenta os erros do Quiz.
 
 | Item | Responsável | Data prevista |
 |---|---|---|
-| Publicação no Streamlit Cloud | autor, com o passo a passo | 27/11 |
-| Validação humana de 5 a 10 respostas da IA na página Validação | autor | até 30/11 |
-| Vídeo narrado e relatório | autor | 28–30/11 |
+| Publicação no Streamlit Cloud ([publicar.md](publicar.md)) | autor | 30/11 à noite |
+| Validação humana de 5 a 10 respostas da IA na página Validação | autor | 30/11 à noite |
+| Vídeo narrado ([roteiro](entrega/roteiro_video.md)) | autor | 30/11 à noite |
+| Relatório ([rascunho](entrega/relatorio.md)): completar os trechos marcados | autor | 30/11 à noite |

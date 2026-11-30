@@ -48,6 +48,8 @@ class ProvedorOffline(Provedor):
         pergunta = next((m["content"] for m in reversed(mensagens) if m["role"] == "user"), "")
         # ignora os blocos de contexto que o app anexa à pergunta
         pergunta = re.sub(r"<(material|calculo)>.*?</\1>", "", pergunta, flags=re.S)
+        # e a nota da página onde o aluno está (chat flutuante), que puxaria o verbete do app
+        pergunta = re.sub(r"\(O aluno está na página .*? do app\.\)", "", pergunta, flags=re.S)
         achados = buscar(pergunta)
         if not achados:
             yield ("Não encontrei esse assunto na base de conhecimento do modo offline. Tente "
