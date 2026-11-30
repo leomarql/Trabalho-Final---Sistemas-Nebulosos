@@ -1,6 +1,8 @@
 """Conversa em segundo plano: a resposta continua sendo gerada fora da execução da página."""
 import time
 
+import pytest
+
 from streamlit.testing.v1 import AppTest
 
 
@@ -95,3 +97,17 @@ def test_resposta_offline_nao_entra_no_registro():
     at.session_state["pergunta"] = "o que é uma t-norma? falhe"
     _ate_responder(at)
     assert not at.session_state["registro_ia"] if "registro_ia" in at.session_state else True
+
+
+
+@pytest.mark.parametrize("pagina", ["Inferência passo a passo", "Simulador de controle", "Início"])
+def test_offline_no_chat_flutuante_responde_a_pergunta_e_nao_a_pagina(pagina):
+    """A nota "O aluno está na página X do app" não pode puxar o verbete sobre o próprio app."""
+    from tutor_fuzzy.llm import prompts
+    from tutor_fuzzy.llm.conhecimento import buscar
+    from tutor_fuzzy.llm.provedores import ProvedorOffline
+    pergunta = "Por que a saída é calculada pelo centroide?"
+    conteudo = (f"(O aluno está na página {pagina} do app.)\n\n"
+                + prompts.pergunta_com_contexto(pergunta, buscar(pergunta), None))
+    texto = "".join(ProvedorOffline().responder("", [{"role": "user", "content": conteudo}]))
+    assert texto.startswith("**Defuzzificação**"), texto[:80]

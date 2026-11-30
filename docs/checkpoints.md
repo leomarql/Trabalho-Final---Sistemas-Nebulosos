@@ -45,6 +45,7 @@ Para rodar: `pip install -r requirements-dev.txt` e depois `pytest`.
 | 26 | Os 8 checkpoints da página Validação da IA, rodados pelo próprio app | casos 1, 9, 11, 13, 15, 17, 18 e 19 | todos conferem | `test_checkpoints_app.py` |
 | 27 | Respostas da IA entram no registro de validação; respostas offline não entram | caso construído | origem, modelo e pedido registrados | `test_chat.py`, `test_validacao.py` |
 | 28 | Jogo: metas de cada fase calibradas por simulação (fase 1 só dá estrela com os sinais certos; tabela clássica resolve a fase 2; ganhos iniciais perdem para o PI e ajuste vence; vazamento piora o PI) | simulação do tanque | estrelas esperadas por configuração | `test_jogo.py` |
+| 29 | Publicação: com `GEMINI_API_KEY` nos Secrets o app abre no Gemini sem mostrar a chave; sem Secrets abre offline; nenhuma chave no repositório; dependências com versão fixa | caso construído | Gemini / offline / nenhuma chave | `test_publicacao.py` |
 
 ## Referências das aplicações reais
 

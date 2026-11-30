@@ -37,17 +37,13 @@ GEMINI_API_KEY = "cole-sua-chave-aqui"
 
 ## 3. Publicar no Streamlit Community Cloud (gratuito)
 
-1. Acesse <https://share.streamlit.io> e entre com a sua conta do GitHub.
-2. Clique em **Create app** e escolha **Deploy a public app from GitHub**.
-3. Repositório `leomarql/Trabalho-Final---Sistemas-Nebulosos`, branch `main`, arquivo `app.py`.
-4. Antes de publicar, abra **Advanced settings** e, em **Secrets**, cole:
+O passo a passo completo está em [publicar.md](publicar.md). Em resumo: crie o app em
+<https://share.streamlit.io> a partir do repositório (branch `main`, arquivo `app.py`) e, em
+**Advanced settings → Secrets**, cole:
 
-   ```toml
-   GEMINI_API_KEY = "cole-sua-chave-aqui"
-   ```
-
-5. Clique em **Deploy**. Em alguns minutos o app ganha um endereço público
-   (`https://<nome>.streamlit.app`) que você pode mandar para o professor.
+```toml
+GEMINI_API_KEY = "cole-sua-chave-aqui"
+```
 
 Com o segredo configurado, o app já abre com o Gemini selecionado. Quem acessar o link usa a sua
 chave, dentro do limite gratuito do Google; se o limite estourar, o app avisa e o modo offline
