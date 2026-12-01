@@ -299,3 +299,36 @@ def test_opcoes_de_modelo(monkeypatch):
     assert ia.opcoes_de_modelo("gemini", None)[:-1] == list(MODELOS_GEMINI)
     for prov, lista in OPCOES_MODELOS.items():
         assert lista[0] == MODELOS_PADRAO[prov]
+
+
+class _ClienteQueCorta(_ClienteFalso):
+    """Responde um trecho e avisa finish_reason = MAX_TOKENS, como o Gemini faz quando o
+    limite de saída (que inclui o raciocínio interno) acaba no meio do texto."""
+
+    def __init__(self):
+        super().__init__({"gemini-3.8-flash"})
+        self.configs = []
+
+    def generate_content_stream(self, model, contents, config):
+        from types import SimpleNamespace
+        self.configs.append(config)
+        yield _Parte("Operador OU usa o **máximo")
+        fim = _Parte("")
+        fim.candidates = [SimpleNamespace(finish_reason=SimpleNamespace(name="MAX_TOKENS"))]
+        yield fim
+
+
+def test_gemini_tem_folga_de_saida_e_avisa_quando_corta(monkeypatch):
+    from tutor_fuzzy.llm.provedores import LIMITE_SAIDA_GEMINI
+    cli = _ClienteQueCorta()
+    p = _gemini(monkeypatch, cli)
+    texto = p.texto("s", [{"role": "user", "content": "explique"}])
+    # o limite pedido pelas páginas (2.000) era consumido pelo raciocínio do modelo
+    assert cli.configs[0].max_output_tokens >= LIMITE_SAIDA_GEMINI >= 8192
+    assert texto.startswith("Operador OU usa o **máximo")
+    assert "limite de tamanho" in texto
+
+
+def test_gemini_resposta_completa_nao_ganha_aviso(monkeypatch):
+    p = _gemini(monkeypatch, _ClienteFalso({"gemini-3.8-flash"}))
+    assert "limite de tamanho" not in p.texto("s", [{"role": "user", "content": "oi"}])
