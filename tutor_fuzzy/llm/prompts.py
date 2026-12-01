@@ -62,6 +62,16 @@ def pedido_explicacao(rastro: dict) -> str:
               "bloco <calculo>.")
 
 
+def pedido_explicacao_pertinencia(dados: dict) -> str:
+    """Pede a explicação de uma função de pertinência montada pelo aluno."""
+    return (bloco_calculo(dados)
+            + "O aluno montou esta função de pertinência na página Conjuntos nebulosos. Explique, "
+              "passo a passo: o formato da função e o papel de cada parâmetro; por que o ponto x tem "
+              "esse grau de pertinência; o que são a altura, o suporte, o núcleo e o α-corte deste "
+              "conjunto; e por que ele é (ou não) normal e convexo. Lembre que grau de pertinência "
+              "não é probabilidade. Use somente os números do bloco <calculo>.")
+
+
 def pedido_explicacao_controle(dados: dict) -> str:
     """Pede a explicação de um instante da simulação de controle e do desempenho."""
     return (bloco_calculo(dados)

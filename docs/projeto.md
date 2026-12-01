@@ -22,7 +22,7 @@ criativo, não um segundo formato.
 | Python + scikit-fuzzy + Gradio/Streamlit | Python e Streamlit. O cálculo tem núcleo próprio, para mostrar cada passo; o scikit-fuzzy é a implementação independente usada nos testes de precisão |
 | Integração com API de LLM (OpenAI/Gemini) | Gemini (padrão, com chave gratuita), OpenAI e Claude, trocáveis na barra lateral; modo offline sem chave |
 | Chatbot que responde dúvidas | página Tutor e chat flutuante em todas as páginas, com base de conhecimento conferida e nível iniciante ou avançado |
-| Visualizador interativo de funções de pertinência | página Conjuntos nebulosos |
+| Visualizador interativo de funções de pertinência | página Conjuntos nebulosos, com explicação da função montada (offline e pela IA) |
 | Simulador de controle com explicações em tempo real | página Simulador: explicação de cada instante escolhido (offline) e botão "Explicar este instante" com o modelo de linguagem |
 | Gerador automático de exemplos | página Gerador de exemplos: a IA propõe o sistema em JSON, o programa valida, devolve os erros ao modelo e executa |
 
@@ -45,7 +45,7 @@ e comenta os erros do Quiz.
 
 **3. Validação de conteúdo.**
 
-- **Checkpoints críticos.** Mais de 250 testes automáticos (256 em 01/12) comparam o cálculo com contas à
+- **Checkpoints críticos.** Mais de 250 testes automáticos (257 em 01/12) comparam o cálculo com contas à
   mão, o exercício dos slides, resultados analíticos, o EC3 e o scikit-fuzzy
   ([checkpoints.md](checkpoints.md)). A página **Validação da IA** roda os principais na
   hora.
