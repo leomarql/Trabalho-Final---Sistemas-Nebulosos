@@ -44,7 +44,7 @@ e comenta os erros do Quiz.
 
 **3. Validação de conteúdo.**
 
-- **Checkpoints críticos.** Mais de 250 testes automáticos (251 em 30/11) comparam o cálculo com contas à
+- **Checkpoints críticos.** Mais de 250 testes automáticos (256 em 01/12) comparam o cálculo com contas à
   mão, o exercício dos slides, resultados analíticos, o EC3 e o scikit-fuzzy
   ([checkpoints.md](checkpoints.md)). A página **Validação da IA** roda os principais na
   hora.
@@ -92,6 +92,6 @@ e comenta os erros do Quiz.
 | Item | Responsável | Data prevista |
 |---|---|---|
 | ~~Publicação no Streamlit Cloud~~: feita, <https://tutor-fuzzy-ufmg.streamlit.app/> | autor | 01/12 |
-| Validação humana de 5 a 10 respostas da IA na página Validação | autor | 30/11 à noite |
+| ~~Validação humana das respostas da IA~~: feita, 8 pedidos (relatório, Seção 6.3) | autor | 01/12 |
 | Vídeo narrado ([roteiro](entrega/roteiro_video.md)) | autor | 30/11 à noite |
 | Relatório ([rascunho](entrega/relatorio.md)): completar os trechos marcados | autor | 30/11 à noite |

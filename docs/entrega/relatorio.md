@@ -7,8 +7,8 @@ lang: pt-BR
 ---
 
 > **Trechos a completar pelo autor** aparecem destacados como <mark>[PREENCHER: ...]</mark>.
-> Faltam: nome e matrícula, link do vídeo e a tabela da validação humana das respostas da IA
-> (Seção 6.3). Apague este aviso antes de entregar.
+> Faltam: nome e matrícula e o link do vídeo (e, se quiser, uma frase sua na conclusão).
+> Apague este aviso antes de entregar.
 
 # 1. Introdução
 
@@ -162,7 +162,7 @@ pedia ajustes. Os testes automáticos foram escritos junto com cada módulo.
 
 ## 6.1 Checkpoints críticos do cálculo
 
-São **254 testes automáticos** (`pytest`), organizados em 29 grupos de checkpoints descritos em
+São **256 testes automáticos** (`pytest`), organizados em 29 grupos de checkpoints descritos em
 `docs/checkpoints.md`. Eles comparam o cálculo com contas à mão, com o exercício de inferência
 dos slides, com resultados analíticos, com o código e os resultados do EC3 e com o scikit-fuzzy
 (diferença menor que $10^{-12}$ nas funções de pertinência e menor que 0,002 na
@@ -196,31 +196,38 @@ e que o verificador detecta números inventados num caso construído ("0,97" e "
 
 Cada resposta de um modelo de linguagem entra no registro da página Validação da IA, onde o
 autor anota a fonte consultada (livro de Jang, Sun e Mizutani [1]; slides do prof. Walmir
-Caminhas [2]), o veredito e a correção, e baixa tudo em CSV. A tabela abaixo resume a
-conferência feita com o modelo <mark>[PREENCHER: nome do modelo que respondeu, ex.: gemini-3.8-flash]</mark>
-em <mark>[PREENCHER: data]</mark>.
+Caminhas [2]), o veredito e a correção, e baixa tudo em CSV. A conferência foi feita no app
+publicado em 1º de dezembro de 2026, nível *iniciante*, com oito pedidos que cobrem os três
+conceitos-chave e os módulos que usam a IA. O modelo padrão (`gemini-3.8-flash`) não respondeu
+naquele momento e todas as respostas vieram do modelo de reserva, **`gemini-3.6-flash`**, como o
+próprio app avisou. Os registros completos estão em `docs/entrega/validacao_ia_rodada1.csv` e
+`validacao_ia_rodada2.csv`.
 
-<mark>[PREENCHER: copiar do CSV baixado na página Validação da IA. Sugestão de 8 perguntas, uma
-por linha, cobrindo os três conceitos: (1) "O que é uma t-norma? Dê exemplos." (2) "Qual a
-diferença entre α-corte e suporte?" (3) Explicar o resultado da gorjeta na Inferência passo a
-passo. (4) "Qual a diferença entre Mamdani e Sugeno?" (5) "Por que o centroide é o método mais
-usado?" (6) Explicar um instante do Simulador de controle. (7) Gerar um exemplo de
-climatização no Gerador. (8) Pedir uma dica no jogo.]</mark>
+| # | Origem | Pedido | Fonte consultada | Veredito | Observação |
+|-|----|------|----|----|--------------------|
+| 1 | Tutor (chat) | "O que é uma t-norma? Dê exemplos." | Jang, seção 2.5 | Correta | Axiomas, quatro t-normas e a ordem drástico ≤ limitado ≤ produto ≤ mínimo corretos. Os números de exemplo (0,7; 0,8; 0,56) foram criados pela IA e estão certos; o aviso do verificador é por isso |
+| 2 | Tutor (chat) | "Qual a diferença entre α-corte e suporte?" | Jang, seção 2.2 | Parcialmente correta | Definições corretas, inclusive o suporte como α-corte estrito em α = 0; mas chama o grau de pertinência de "certeza", o que confunde pertinência com probabilidade |
+| 3 | Inferência passo a passo | Explicar o resultado da gorjeta (comida 6, serviço 6) | Jang, seção 4.2 | Parcialmente correta → Correta | Na 1ª rodada (duas tentativas) o texto parou no meio; o trecho mostrado estava certo. Após a correção, a resposta completa traz os cinco passos na ordem certa e o centroide de 12,8844 % |
+| 4 | Tutor (chat) | "Qual a diferença entre Mamdani e Sugeno?" | Jang, seções 4.2 e 4.3 | Correta | Consequente, defuzzificação x média ponderada e ligação com o ANFIS corretos; a fórmula de exemplo apareceu com código LaTeX sem formatar |
+| 5 | Tutor (chat) | "Por que o centroide é o método de defuzzificação mais usado?" | Jang, seção 4.2.1 | Correta | Continuidade e uso de toda a área; cita os cinco valores calculados pelo app |
+| 6 | Simulador de controle | Explicar o instante t = 52 s (tanque) | Slides de controle e EC3 | Parcialmente correta → Correta | Na 1ª rodada o texto parou no meio. Após a correção, regras 4 e 7 e sinais corretos; chama de "erro" o valor já multiplicado por $k_e$ (0,922) e diz que o nebuloso foi "mais preciso", um exagero, pois os dois zeram o erro em regime |
+| 7 | Quiz | Comentar o erro (mínimo de 0,2 e 0,2; aluno respondeu 0,12) | Slides de Conjuntos Nebulosos | Correta | Resolução correta; o "erro mais provável" do aluno é um palpite da IA |
+| 8 | Desafio do controlador | Dica na fase 1 com regras invertidas | física do tanque | Correta | Identificou que as regras estavam invertidas (nível baixo → fechar) e sugeriu a correção |
 
-| # | Origem | Pergunta ou pedido | Fonte consultada | Veredito | Observação ou correção |
-|---|---|---|---|---|---|
-| 1 | Tutor (chat) | <mark>[PREENCHER]</mark> | | | |
-| 2 | Tutor (chat) | | | | |
-| 3 | Inferência passo a passo | | | | |
-| 4 | Tutor (chat) | | | | |
-| 5 | Tutor (chat) | | | | |
-| 6 | Simulador de controle | | | | |
-| 7 | Gerador de exemplos | | | | |
-| 8 | Desafio do controlador | | | | |
+**Resumo.** Na versão final, **7 das 8 respostas foram corretas e 1 parcialmente correta;
+nenhuma foi incorreta**. O único erro conceitual foi de linguagem: tratar grau de pertinência
+como "certeza", justamente a confusão entre nebuloso e probabilidade que a disciplina
+distingue. Em nenhuma explicação de cálculo (pedidos 3, 5, 6, 7 e 8) a IA citou um número que o
+programa não tivesse calculado. O verificador apontou números em três respostas do chat (1, 2
+e 4), mas todos eram exemplos criados pela própria IA para ilustrar a definição, e foram
+conferidos à mão: nenhum estava errado.
 
-**Resumo:** <mark>[PREENCHER: "X de 8 corretas, Y parcialmente corretas, Z incorretas. O
-verificador de números apontou N casos." e uma frase sobre o tipo de erro mais comum da IA,
-se houver]</mark>
+**A validação encontrou um defeito do app.** Na primeira rodada, as explicações da Inferência e
+do Simulador terminavam no meio de uma frase. A causa: o app limitava a resposta a 2.000 tokens,
+e nos modelos Gemini 3.x esse limite inclui o raciocínio interno do modelo; como o pedido de
+explicação leva o rastro completo do cálculo, sobrava pouco para o texto. A correção (limite de
+8.192 tokens e um aviso na tela se o modelo ainda parar por limite) foi publicada no mesmo dia,
+e os pedidos 3 e 6 foram refeitos numa segunda rodada, já completos.
 
 As referências das seis aplicações reais foram conferidas no Crossref (DOI), na Scholarpedia e
 em patentes; a lista com os links está em `docs/checkpoints.md`.
@@ -239,6 +246,10 @@ chat em segundo plano e chat flutuante com botão de minimizar.
 - o jogo dá estrelas e uma dica a cada tentativa, calculadas pelos índices da simulação, e pode
   pedir uma dica à IA;
 - a página Validação registra o veredito humano sobre cada resposta da IA.
+
+**Um ciclo completo de validação e correção.** A conferência humana da Seção 6.3 mostrou
+respostas cortadas na Inferência e no Simulador; a causa foi encontrada, corrigida com um teste
+automático novo e publicada, e os mesmos pedidos foram refeitos com sucesso.
 
 # 8. Resultados ilustrativos
 
@@ -267,7 +278,7 @@ metas de cada fase foram calibradas por simulação e são conferidas em `tests/
 
 | Critério | Peso | Como o trabalho responde |
 |---|---|---|
-| Precisão técnica | 40% | o programa calcula e a IA só explica; 254 testes contra fontes (slides, livro, EC3, scikit-fuzzy); verificador de números em todo texto; validação humana registrada |
+| Precisão técnica | 40% | o programa calcula e a IA só explica; 256 testes contra fontes (slides, livro, EC3, scikit-fuzzy); verificador de números em todo texto; validação humana registrada |
 | Inovação pedagógica | 30% | explicação do caso que o próprio aluno montou, no nível escolhido; IA que gera exemplos validados pelo programa; quiz com valores sorteados; jogo em que o aluno escreve as regras |
 | Qualidade técnica | 20% | app publicado e gratuito; funciona sem chave; provedores trocáveis com reserva e limite de tempo; testes automáticos |
 | Engajamento | 10% | experimentação imediata com gráficos interativos; jogo com narrativa (a caixa d'água de Vila Nebulosa), fases e estrelas; chat em todas as páginas; vídeo narrado |
@@ -276,6 +287,10 @@ metas de cada fase foram calibradas por simulação e são conferidas em `tests/
 
 - A qualidade do texto depende do modelo usado; o verificador confere os números, mas não os
   conceitos. Por isso a conferência humana da Seção 6.3 continua necessária.
+- O verificador é conservador: num exemplo ilustrativo que a própria IA cria (como "0,7 e 0,8
+  dão 0,56"), ele avisa mesmo quando a conta está certa, porque o número não veio do programa.
+- No app publicado, o modelo padrão às vezes não responde e o app passa ao modelo de reserva;
+  na validação, todas as respostas vieram do `gemini-3.6-flash`.
 - No app publicado, os visitantes usam a chave gratuita do autor; se a cota diária acabar, o app
   passa ao modo offline, que responde só com a base de conhecimento.
 - O registro de validação fica na sessão do navegador (recarregar a página apaga); por isso há o
@@ -324,7 +339,7 @@ git clone https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos
 cd Trabalho-Final---Sistemas-Nebulosos
 pip install -r requirements.txt
 streamlit run app.py          # o app abre em http://localhost:8501
-pip install -r requirements-dev.txt && pytest   # 254 testes
+pip install -r requirements-dev.txt && pytest   # 256 testes
 ```
 
 Para usar o Gemini, crie uma chave gratuita no Google AI Studio e cole-a na barra lateral, ou

@@ -1,0 +1,113 @@
+﻿id;hora;origem;modelo;pedido;texto;numeros_sem_respaldo;veredito;fonte;observacao
+1;01:48;Inferência passo a passo;gemini-3.6-flash;Explicar o resultado de Gorjeta;"Olá! Sou o **Tutor Fuzzy** e vou te guiar passo a passo para entender exatamente o que aconteceu no cálculo da gorjeta!
+
+Neste exemplo, demos a **nota 6,0 para a comida** e a **nota 6,0 para o serviço**. Vamos ver como o sistema nebuloso (do tipo Mamdani) processou essas notas para chegar ao valor final da gorjeta.
+
+---
+
+### Passo 1: Fuzzificação (Transformando números em graus de pertinência)
+A fuzzificação pega as notas exatas e descobre o quanto elas pertencem a cada termo (""ruim"", ""médio/média"", ""bom/boa"").
+
+* **Comida (nota 6,0):**
+  * Ruim: **0,0**
+  * Média: **0,8**
+  * Boa: **0,2**
+* **Serviço (nota 6,0):**
+  * Ruim: **0,0**
+  * Médio: **0,8**
+  * Bom: **0,2**
+
+*O que isso significa?* Uma nota 6,0 é considerada majoritariamente ""média"" (grau 0,8), mas ainda tem um ""cheirinho"" de ser boa (grau 0,2).
+
+---
+
+### Passo 2: Avaliação dos Antecedentes e Grau de Disparo das Regras
+Agora avaliamos a condição de cada regra. Como a configuração usa **OU = máximo**, quando há um ""OU"" na regra, escolhemos o maior valor.
+
+* **Regra 1:** *""SE comida é ruim OU serviço é ruim ENTÃO gorjeta é baixa""*
+  * Comida ruim (0,0) OU Serviço ruim (0,0) $\rightarrow$ máximo(0,0; 0,0) = **0,0**
+  * **Grau de disparo:** **0,0** (esta regra não foi ativada).
+
+* **Regra 2:** *""SE serviço é médio ENTÃO gorjeta é média""*
+  * Serviço médio = 0,8
+  * **Grau de disparo:** **0,8** (regra ativada com força!).
+
+* **Regra 3:** *""SE serviço é bom OU comida é boa ENTÃO gorjeta é alta""*
+  * Serviço bom (0,2) OU Comida boa (0,2) $\rightarrow$ máximo(0,2; 0,2) = **0,2**
+  * **Grau de disparo:** **0,2** (regra ativada com pouca força).
+
+---
+
+### Passo 3: Implicação (Cortando os gráficos de saída)
+A implicação pega o grau de disparo de cada regra e ""corta"" (aplica o operador `min`) a curva da gorjeta correspondente:
+* **Gorjeta baixa:** Cortada no nível **0,0** (desaparece).
+* **Gorjeta média:** Cortada no nível **0,8**.
+* **Gorjeta alta:** Cortada no nível **0,2**.
+
+---
+
+### Passo 4: Agregação (Juntando todas as respostas)
+Na agregação, juntamos as partes cortadas de todas as regras usando o operador `max` para formar uma única figura geométrica nebulosa.
+* A altura máxima dessa figura combinada (altura do agregado) ficou em **0,8**.
+
+---
+
+### Passo 5: Defuzzificação (Calculando o valor numérico final)
+Para entregar uma resposta prática ao garçom, precisamos transformar aquela figura combinada em um número exato. O sistema usou o método do **Centróide** (que encontra o ""centro de gravidade"" do gráfico).
+
+* **Resultado final da gorjeta:** **12,8844** (aproximadamente 12,88%).
+
+---
+
+### O que o resultado significa na prática?
+Como tanto a comida quanto o serviço receberam nota 6,0 (um ""mediano alto""), a Regra 2 (gorjeta média) dominou a decisão com força 0,8, mas a Regra 3 (gorjeta alta) deu um pequeno empurrãozinho de força 0,2. O resultado foi uma gorjeta de **12,8844%**, ou seja, um valor médio-alto bastante coerente!
+
+*Dica:* Se você quiser visualizar esse gráfico sendo montado ou testar outros métodos de defuzzificação (como Bissetriz ou MOM), dê um pulo na página **Inferência passo a passo** do nosso app!";;Correta;Jant, seção 4.2;Completa após a correção do limite de tamanho. Os 5 passos estão na ordem certa (OU = máximo, implicação pelo mínimo, agregação pelo máximo, centroide = 12,8844 %)
+2;01:49;Simulador de controle;gemini-3.6-flash;Explicar o instante 52 da simulação (Tanque de nível);"Olá! Vamos entender passo a passo o que o seu **Controlador nebuloso PD incremental** fez no instante **52,0 s** da simulação no **Tanque de nível**.
+
+---
+
+### 1. Fuzzificação (Entendimento das Entradas)
+A fuzzificação é o processo de converter valores numéricos em graus de pertinência aos conjuntos nebulosos (como ""Positivo"", ""Zero"" ou ""Negativo"").
+
+Neste instante, as entradas do sistema foram:
+* **Erro**: 0,922
+* **Variação do erro**: -1,0
+
+Após a fuzzificação:
+* O **erro** pertenceu principalmente ao termo **P (Positivo)** com grau **0,922** e um pouco ao termo **Z (Zero)** com grau **0,078**.
+* A **variação do erro** pertenceu 100% ao termo **N (Negativo)** com grau **1,0**.
+
+---
+
+### 2. Avaliação das Regras (Quais Regras Dispararam)
+Como o sistema utiliza o operador **E (mínimo)**, a força de disparo de cada regra é dada pelo menor grau de pertinência entre suas entradas:
+
+* **Regra 4** (*SE erro é Z E variação do erro é N ENTÃO variação da ação é FD*):
+  * Mínimo entre 0,078 (Z) e 1,0 (N) = **0,078** de disparo.
+* **Regra 7** (*SE erro é P E variação do erro é N ENTÃO variação da ação é M*):
+  * Mínimo entre 0,922 (P) e 1,0 (N) = **0,922** de disparo.
+
+As demais 7 regras tiveram grau de disparo igual a **0,0**.
+
+---
+
+### 3. Defuzzificação e Ação de Controle
+Na etapa de defuzzificação, o sistema converte a combinação dessas regras em uma saída numérica concreta:
+
+* Pelo método do **centroide**, a **variação da ação** calculada foi de **-0,053**.
+* Como o controlador é **incremental**, ele soma essa variação à ação anterior, resultando em uma **ação aplicada** final de **0,813**.
+
+---
+
+### 4. Comparação de Desempenho
+Comparando os resultados acumulados da tabela:
+
+* **IAE (Erro Absoluto Integrado)**: O Nebuloso PD obteve **6,5** contra **6,92** do PI clássico (quanto menor o IAE, menor foi o erro acumulado ao longo do tempo).
+* **Sobressinal máx. (%)**: O Nebuloso PD não teve sobressinal (**0,0%**), enquanto o PI clássico ultrapassou o alvo em **7,2%**.
+* **Tempo de Acomodação**: O Nebuloso PD estabilizou o sistema em **10,0 s**, bem mais rápido que o PI clássico (**15,5 s**).
+* **Variação total de u**: O Nebuloso PD exigiu uma movimentação ligeiramente maior do atuador (**1,53** contra **1,29** do PI).
+
+Em resumo, o controlador nebuloso teve um excelente desempenho: foi mais rápido, mais preciso e evitou oscilações no sistema.
+
+*Dica: Você pode visualizar os gráficos de inferência e testar outras configurações nas páginas **Inferência passo a passo** e **Simulador de controle** no app!*";;Correta;Slides de Controle e EC3;"Completa após a correção. Regras 4 e 7 e os sinais certos. Detalhe: chama de ""erro"" o valor já multiplicado pelo ganho ke (0,922), e ""mais preciso"" exagera um pouco, porque os dois controladores zeram o erro em regime"

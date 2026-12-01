@@ -1,0 +1,214 @@
+﻿id;hora;origem;modelo;pedido;texto;numeros_sem_respaldo;veredito;fonte;observacao
+1;01:19;Tutor (chat);gemini-3.6-flash;O que é uma t-norma? Dê exemplos.;"Olá! Vamos entender o que é uma **t-norma** de maneira simples.
+
+Na lógica tradicional, temos o operador **E** (interseção): para algo ser verdadeiro, as duas condições precisam ser verdadeiras. Na **lógica nebulosa (fuzzy)**, em vez de apenas ""verdadeiro"" ou ""falso"", temos graus de pertinência que variam de 0 a 1 (por exemplo, 0,7 de ""alto"" e 0,8 de ""quente"").
+
+A **t-norma** (norma triangular) nada mais é do que a função matemática usada para fazer a **interseção** (o operador ""E"") entre conjuntos nebulosos.
+
+---
+
+### Propriedades fundamentais
+Para que uma função matemática seja considerada uma t-norma, ela precisa respeitar quatro regras básicas (axiomas):
+
+1. **Fronteira:** Se você combina um valor $a$ com 1 (totalmente verdadeiro), o resultado é o próprio $a$. Além disso, a combinação de 0 com 0 resulta em 0.
+2. **Monotonicidade:** Se os valores de entrada aumentam, o resultado final não pode diminuir.
+3. **Comutatividade:** A ordem dos fatores não altera o resultado (a ordem de $a$ e $b$ não importa).
+4. **Associatividade:** Se você tiver mais de dois valores, a forma de agrupá-los para calcular não muda o resultado.
+
+---
+
+### Exemplos de t-normas
+
+Existem várias t-normas possíveis. As quatro mais conhecidas são:
+
+* **Mínimo:** Escolhe o menor valor entre as duas entradas: $\min(a, b)$. É a t-norma mais famosa e usada!
+  * *Exemplo:* Para $a = 0,7$ e $b = 0,8$, o resultado é $0,7$.
+* **Produto algébrico:** Multiplica os dois valores: $a \cdot b$.
+  * *Exemplo:* Para $a = 0,7$ e $b = 0,8$, o resultado é $0,7 \times 0,8 = 0,56$.
+* **Produto limitado:** Calcula $\max(0, a + b - 1)$.
+* **Produto drástico:** É a t-norma mais rigorosa. Retorna $a$ se $b = 1$, retorna $b$ se $a = 1$, e dá $0$ para qualquer outro caso.
+
+---
+
+### Comparação entre elas
+
+Uma curiosidade importante é que existe uma ordem fixa de ""rigor"" entre esses exemplos:
+
+$$\text{Produto drástico} \le \text{Produto limitado} \le \text{Produto algébrico} \le \text{Mínimo}$$
+
+Ou seja, o **Mínimo** é a t-norma mais ""benevolente"" (que dá os maiores resultados), enquanto o **Produto drástico** é a mais severa.
+
+---
+
+💡 **Dica:** Se você quiser visualizar as operações e conjuntos na prática, dê uma olhada na página **Conjuntos nebulosos** aqui no app!";0,7, 0,8, 0,7, 0,8, 0,7, 0,7, 0,8, 0,7, 0,8, 0,56;Correta;Jang, seção 2.5;"Os números de exemplo (0,7; 0,8; 0,56) foram criados pela IA e estão certos; o aviso do verificador é por isso"
+2;01:21;Tutor (chat);gemini-3.6-flash;Qual a diferença entre α-corte e suporte?;"A diferença fundamental entre o **suporte** e o **$\alpha$-corte** está no ""nível de exigência"" (o limiar) que usamos para selecionar os elementos de um conjunto nebuloso:
+
+---
+
+### 1. Suporte (Support)
+O **suporte** inclui todos os elementos que possuem **qualquer** grau de pertinência maior do que zero ($\mu(x) > 0$). 
+* Em termos simples: é a região inteira onde o conceito nebuloso ""começa a existir"", mesmo que seja só um pouquinho.
+
+### 2. $\alpha$-corte ($\alpha$-cut)
+O **$\alpha$-corte** é mais flexível: você escolhe um corte $\alpha$ (um valor entre 0 e 1) e seleciona apenas os elementos que têm pertinência **maior ou igual** a esse valor escolhido ($\mu(x) \ge \alpha$).
+* Em termos simples: é um filtro. Se você define $\alpha = 0,5$, só entram no grupo os elementos que se encaixam no conceito com pelo menos $50\%$ de certeza.
+
+---
+
+### Exemplo prático
+Pense no conjunto **""Pessoa alta""**:
+
+* **Suporte:** Inclui todas as pessoas que têm *qualquer* grau de ""altura"" acima de $0$ (por exemplo, alguém de $1,65\text{ m}$ que seja considerado ""alto"" com grau $0,1$ já faz parte do suporte).
+* **$\alpha$-corte com $\alpha = 0,7$:** Inclui apenas as pessoas que são consideradas ""altas"" com grau $0,7$ ou mais (por exemplo, pessoas a partir de $1,80\text{ m}$).
+
+> **Resumo:** O suporte traz **tudo** que não é zero ($\mu(x) > 0$). O $\alpha$-corte traz os elementos a partir de uma régua específica que você define ($\mu(x) \ge \alpha$). Na verdade, o suporte é equivalente a um $\alpha$-corte estrito com $\alpha = 0$!
+
+---
+
+💡 Se você quiser visualizar o suporte e testar diferentes $\alpha$-cortes na prática, confira a página **Conjuntos nebulosos** no app!";0,5, 50, 1,65, 0,1, 0,7, 0,7, 1,80;Parcialmente correta;Jang, seção 2.2;"Definições certas, mas chama pertinência de ""certeza"", o que confunde grau de pertinência com probabilidade"
+3;01:23;Inferência passo a passo;gemini-3.6-flash;Explicar o resultado de Gorjeta;"Olá! Vamos analisar juntos, passo a passo, como o sistema de lógica nebulosa do tipo **Mamdani** calculou o valor da gorjeta a partir das notas digitadas. Você pode visualizar esse processo completo na página **Inferência passo a passo** do nosso app.
+
+As entradas recebidas foram: **Comida = 6,0** e **Serviço";;Parcialmente correta;Jang, seção 4.2;O trecho mostrado está certo, mas a resposta foi cortada no meio (bug corrigido depois)
+4;01:24;Inferência passo a passo;gemini-3.6-flash;Explicar o resultado de Gorjeta;"Olá! Que bom ter você por aqui. Vamos analisar juntos o passo a passo de como o nosso sistema nebuloso (Mamdani) calculou o valor da gorjeta para um atendimento!
+
+Neste exemplo, demos as notas **6,0 para a comida** e **6,0 para o serviço**. Veja como o sistema processou essas notas até chegar ao valor final:
+
+---
+
+### Passo 1: Fuzzificação
+A **fuzzificação** é o processo de transformar números exatos (as notas 6,0) em **graus de pertinência** (o quanto essa nota pertence a termos como ""ruim"", ""médio"" ou ""bom"").
+
+* **Comida (nota 6,0):**
+  * Ruim: 0,0
+  * Média: 0,8
+  * Boa: 0,2
+* **Serviço (nota 6,0):**
+  * Ruim: 0,0
+  * Médio: 0,8
+  * Bom: 0,2
+
+---
+
+### Passo 2: Disparo das Regras (Avaliação dos Antecedentes)
+Agora, calculamos o quanto a condição (o antecedente) de cada regra foi satisfeita.
+
+* **Regra 1:** *""SE comida é ruim OU serviço é ruim ENTÃO gorjeta é baixa""*
+  * Operador **OU** usa o **máximo";;Parcialmente correta;Jang, seção 4.2;O trecho mostrado está certo, mas a resposta foi cortada no meio (bug corrigido depois)
+5;01:25;Tutor (chat);gemini-3.6-flash;Qual a diferença entre Mamdani e Sugeno?;"A principal diferença entre os métodos de **Mamdani** e **Sugeno** está na forma como o **consequente** (a parte do ""ENTÃO"") das regras é representado e em como a saída final é calculada.
+
+---
+
+### 1. Modelo de Mamdani
+* **Consequente linguístico:** Os resultados das regras são expressos em termos linguísticos (conjuntos nebulosos). Por exemplo: *ENTÃO a gorjeta é alta*.
+* **Vantagens:** É altamente intuitivo e fácil de entender, sendo ideal para capturar o conhecimento de especialistas humanos.
+* **Desvantagens:** Exige uma etapa de **defuzzificação** (como o cálculo do centróide) para transformar a área nebulosa agregada em um número final, o que o torna computacionalmente mais custoso.
+
+> **No exemplo ativo:** O sistema de gorjeta que você executou é do tipo Mamdani. Ao informar comida = 6,0 e serviço = 6,0, as regras cortaram conjuntos nebulosos e o método do centróide calculou o valor final de **12,8844**.
+
+---
+
+### 2. Modelo de Sugeno (ou Takagi-Sugeno)
+* **Consequente matemático:** Os resultados das regras não são conjuntos nebulosos, mas sim funções matemáticas (geralmente equações lineares ou valores constantes) das variáveis de entrada. Por exemplo: *ENTÃO gorjeta = 0,1 \cdot \text{comida} + 0,2 \cdot \text{serviço} + 5*.
+* **Vantagens:** A saída final é calculada por uma **média ponderada** simples. É extremamente eficiente computacionalmente, gera saídas contínuas e é excelente para ser ajustado automaticamente a partir de dados (como na rede **ANFIS**).
+* **Desvantagens:** É menos intuitivo para seres humanos interpretarem as regras visualmente.
+
+---
+
+### Resumo rápido
+
+| Característica | Mamdani | Sugeno |
+| :--- | :--- | :--- |
+| **Consequente (ENTÃO)** | Termo linguístico (Conjunto Nebuloso) | Função matemática / Valor constante |
+| **Obtenção da saída** | Exige **defuzzificação** (ex: centróide) | **Média ponderada** direta |
+| **Interpretabilidade** | Alta (muito intuitivo) | Menor (mais matemático) |
+| **Eficiência computacional**| Menor (mais pesado) | Alta (rápido e leve) |
+| **Aplicação ideal** | Sistemas baseados em especialistas | Ajuste por dados e otimização (ANFIS) |
+
+---
+
+💡 **Dica:** Você pode explorar os detalhes das etapas de cálculo e testar diferentes configurações na página **Inferência passo a passo** do app!";0,1;Correta;Jang, seções 4.2 e 4.3;A fórmula de exemplo apareceu com código LaTeX sem formatar
+6;01:28;Tutor (chat);gemini-3.6-flash;Por que o centroide é o método de defuzzificação mais usado?;"O principal motivo para o **centroide** (ou centro de gravidade) ser o método de defuzzificação mais utilizado — especialmente em sistemas de controle — é que **ele varia de forma suave e contínua** à medida que as entradas do sistema mudam.
+
+---
+
+### Por que isso é tão importante?
+
+1. **Continuidade da resposta:**
+   Em um sistema de controle (como o freio de um carro ou a velocidade de um motor), você não quer respostas bruscas ou ""aos trancos"". Métodos como a **Média dos Máximos (MOM)** ou **Menor dos Máximos (SOM)** podem dar ""saltos"" repentinos na saída quando a regra dominante muda um pouquinho. O centroide evita isso, garantindo uma transição suave.
+
+2. **Considera toda a área agregada:**
+   Diferente de métodos que olham apenas para os picos de pertinência, o centroide leva em conta o **tamanho e a forma de toda a região nebulosa final**, ponderando as contribuições de todas as regras disparadas.
+
+---
+
+### Exemplo com os seus dados atuais
+
+No exemplo que está sendo calculado no app agora (para `comida = 6,0` e `serviço = 6,0`), veja como os métodos diferem:
+
+* **Centroide:** **12,8844** (equilibrado, levando em conta toda a área)
+* **Bissetriz:** **12,85**
+* **MOM (Média dos Máximos):** **12,9**
+* **SOM (Menor dos Máximos):** **10,4** (salta para o início da platô)
+* **LOM (Maior dos Máximos):** **15,4** (salta para o final da platô)
+
+Note como os métodos de máximo (SOM e LOM) dão valores bastante distantes (10,4 e 15,4), enquanto o **centroide (12,8844)** encontra o ""centro de massa"" ideal da gorjeta.
+
+---
+
+💡 **Dica:** Para ver a área agregada desenhada e comparar visualmente os métodos de defuzzificação, acesse a página **Inferência passo a passo**!";;Correta;Jang, seção 4.2.1;
+7;01:29;Simulador de controle;gemini-3.6-flash;Explicar o instante 52 da simulação (Tanque de nível);"Olá! Que bom ter você por aqui. Vamos analisar juntos o que aconteceu no **instante 52,0 s** da simulação do nosso controlador do tanque de nível.
+
+---
+
+### 1. Fuzzificação (Transformando números em conceitos)
+A **fuzzificação** é a primeira etapa do processo, na qual pegamos valores numéricos exatos das variáveis do sistema e descobrimos o quanto eles pertencem a conceitos qualitativos (os termos nebulosos, como ""Positivo"" ou ""Negativo""):
+
+* **Erro (escalado = 0,922):** Pertence quase totalmente ao termo **P (Positivo)** com grau **0,922**, e apenas um pouquinho ao termo **Z (Zero)** com grau **0,078** (e **0,0** em N).
+* **Variação do erro (-1,0):** Pertence 100% ao termo **N (Negativo)** com grau **1,0** (e **0,0** em Z e P).
+
+---
+
+### 2. Inferência e Disparo das Regras
+A **inferência** é onde o ""raciocínio"" acontece. O controlador avalia a tabela de regras usando o operador **E (mínimo)** entre os graus de entrada.
+
+Apenas duas regras foram ativadas (tiveram grau de disparo maior que zero):
+
+* **Regra 4:** *SE erro é Z (0,078) E variação do erro é N (1,0) ENTÃO variação da ação é FD*
+  * Grau de disparo = mínimo(0,078; 1,0) = **0,078**.
+* **Regra 7:** *SE erro é P (0,922) E variação do erro é N (1,0) ENTÃO variação da ação é M*
+  * Grau de disparo = mínimo(0,922; 1,0) = **0,922**.
+
+As outras 7 regras resultaram em grau **0,0** e não influenciaram o resultado.
+
+---
+
+### 3. Defuzzificação e Ação Gerada
+A **defuzzificação** transforma o resultado nebuloso combinado das regras ativas em um valor numérico final.
+
+* Utilizando o método do **centróide** (o centro de gravidade da figura gerada pelas regras), a **variação da";;Parcialmente correta;Slides de controle e EC3;Regras ativas e sinais certos, mas a resposta foi cortada no meio (bug corrigido depois)
+8;01:31;Quiz;gemini-3.6-flash;Comentar o erro na questão: Com μ_A(x) = 0,2 e μ_B(x) = 0,2, quanto vale a interseção (t-norma) **mínimo**? Responda com duas casas decimais. (resposta do aluno: 0,12);"Olá! Vamos entender essa questão juntos.
+
+**Resolução correta:**
+A interseção pelo operador **mínimo** (uma t-norma) simplesmente seleciona o menor valor entre os graus de pertinência dados. Como $\mu_A(x) = 0,2$ e $\mu_B(x) = 0,2$, o menor valor entre eles é o próprio **0,2** (ou **0,20**).
+
+**Erro mais provável:**
+Você provavelmente tentou fazer algum cálculo aritmético em vez de apenas comparar os dois números para escolher o menor deles.
+
+**Dica para não errar mais:**
+Quando a questão pedir o operador **mínimo**, você não precisa fazer contas! Basta comparar os valores e pegar o menor. Se os dois valores forem iguais (como $0,2$ e $0,2$), o resultado será o próprio valor.
+
+Se quiser visualizar essas operações na prática, dê uma olhada na página **Conjuntos nebulosos** do app!";;Correta;Slides de Conjuntos;"O ""erro mais provável"" do aluno é um palpite da IA"
+9;01:32;Jogo;gemini-3.6-flash;Dica na fase 1 (O caderno do Seu Aurélio);"Olá! Olhando os resultados do seu teste, o principal motivo do IAE ter ficado elevado em **173,26** e do erro em regime estar em **1,167** m é que a **lógica das suas regras está invertida**.
+
+Veja o que está acontecendo:
+* Quando o nível está **abaixo** da referência (`erro P`), a regra atual manda **fechar rápido** (`FR`), o que afasta ainda mais o nível do objetivo.
+* Quando o nível está **acima** da referência (`erro N`), a regra manda **abrir devagar** (`AD`), fazendo entrar mais água.
+
+**O que você deve experimentar mudar:**
+
+1. **Corrija o sentido das regras:** 
+   * Se o nível está abaixo (`erro P`), a ação precisa ser de **abrir** a válvula (para encher o tanque).
+   * Se o nível está acima (`erro N`), a ação precisa ser de **fechar** a válvula (para parar de encher).
+2. **Capriche na velocidade de resposta:** Para reduzir o IAE (que hoje está em **173,26**), use ações mais rápidas quando o nível estiver muito longe do alvo, fazendo o tanque responder sem perder tempo.
+
+Ajuste as regras na tela do **Desafio do controlador** e faça um novo teste!";;Correta;;Identificou que as regras estavam invertidas

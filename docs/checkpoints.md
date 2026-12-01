@@ -70,9 +70,10 @@ Conferidas em 18/11/2026. Cada cartão da página tem o link para a fonte.
 * **Nenhuma regra ativa:** no Mamdani a saída é o meio do universo (como o MATLAB) e um aviso
   aparece na tela; no Sugeno a média ponderada fica indefinida e o aviso explica o motivo.
 
-## Validação humana (a fazer pelo autor)
+## Validação humana
 
-Além dos testes, o enunciado pede comparar o que a IA diz com fontes acadêmicas. A página
-**Validação da IA** guarda cada resposta de um modelo de linguagem da sessão. Para 5 a 10
-delas, anote a fonte consultada (Jang, slides do prof. Walmir), o veredito e o que foi
-corrigido, e baixe o CSV para o relatório.
+Feita em 01/12/2026 no app publicado: 8 pedidos à IA (gemini-3.6-flash) conferidos com o livro
+de Jang e os slides. Resultado final: 7 corretas, 1 parcialmente correta, nenhuma incorreta. A
+tabela está na Seção 6.3 do relatório ([entrega/relatorio.md](entrega/relatorio.md)) e os
+registros em `entrega/validacao_ia_rodada1.csv` e `entrega/validacao_ia_rodada2.csv`. A validação
+encontrou respostas cortadas pelo limite de tokens do Gemini, corrigidas no PR #12.
