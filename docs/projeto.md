@@ -93,5 +93,5 @@ e comenta os erros do Quiz.
 |---|---|---|
 | ~~Publicação no Streamlit Cloud~~: feita, <https://tutor-fuzzy-ufmg.streamlit.app/> | autor | 01/12 |
 | ~~Validação humana das respostas da IA~~: feita, 8 pedidos (relatório, Seção 6.3) | autor | 01/12 |
-| Vídeo narrado ([roteiro](entrega/roteiro_video.md)) | autor | 30/11 à noite |
-| Relatório ([rascunho](entrega/relatorio.md)): completar os trechos marcados | autor | 30/11 à noite |
+| Vídeo narrado ([roteiro](entrega/roteiro_video.md)) | autor | 01/12 |
+| Relatório ([rascunho](entrega/relatorio.md)): nome e matrícula, link do vídeo e apagar o aviso do início | autor | 01/12 |

@@ -9,7 +9,11 @@ normais.
 
 1. Abra o **app publicado**, <https://tutor-fuzzy-ufmg.streamlit.app/> (não o local), numa janela do navegador em tela cheia, com zoom de
    110% a 125% (Ctrl + `+`) para o texto ficar legível no vídeo.
-2. Confira na barra lateral: **Provedor: Gemini (Google)**, nível **iniciante**.
+2. Confira na barra lateral: **Provedor: Gemini (Google)**, nível **iniciante**. Em **Modelo**,
+   escolha **gemini-3.6-flash**: nos testes de 1º/12 o `gemini-3.8-flash` respondeu "sobrecarregado"
+   em todas as tentativas, e cada troca automática de modelo soma de 10 a 30 s de espera. Mesmo
+   assim, uma explicação da IA leva de 30 a 40 s para aparecer: continue gravando e corte a espera
+   na edição.
 3. Faça um "aquecimento" que não entra no vídeo: uma pergunta no Tutor, para o app acordar e a
    primeira resposta do Gemini não demorar durante a gravação.
 4. Recarregue a página (F5) para começar a gravação com o chat vazio.
