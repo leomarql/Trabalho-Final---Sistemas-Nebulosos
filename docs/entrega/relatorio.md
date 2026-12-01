@@ -7,8 +7,8 @@ lang: pt-BR
 ---
 
 > **Trechos a completar pelo autor** aparecem destacados como <mark>[PREENCHER: ...]</mark>.
-> São quatro: nome e matrícula, link do app publicado, link do vídeo e a tabela da validação
-> humana das respostas da IA (Seção 6.3). Apague este aviso antes de entregar.
+> Faltam: nome e matrícula, link do vídeo e a tabela da validação humana das respostas da IA
+> (Seção 6.3). Apague este aviso antes de entregar.
 
 # 1. Introdução
 
@@ -32,7 +32,7 @@ citado no texto que o programa não tenha calculado.
 
 | Item | Endereço |
 |---|---|
-| App publicado | <mark>[PREENCHER: https://....streamlit.app]</mark> |
+| App publicado | <https://tutor-fuzzy-ufmg.streamlit.app/> |
 | Vídeo de demonstração | <mark>[PREENCHER: link do vídeo]</mark> |
 | Código-fonte | <https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos> |
 
@@ -316,6 +316,8 @@ surpreendeu nas respostas da IA]</mark>
 9. J. Warner et al. scikit-fuzzy: fuzzy logic toolkit for SciPy. <https://github.com/scikit-fuzzy/scikit-fuzzy>.
 
 # Apêndice A. Como executar
+
+O app está publicado em <https://tutor-fuzzy-ufmg.streamlit.app/> e não precisa de instalação. Para rodar localmente:
 
 ```bash
 git clone https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos
