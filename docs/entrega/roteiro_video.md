@@ -1,7 +1,9 @@
 # Roteiro do vídeo de demonstração (cerca de 4 min 30 s)
 
-Formato: gravação da tela do app publicado, com a sua voz. O enunciado pede vídeo de 3 a 5
-minutos e "narração real" como elemento humano. As falas abaixo são sugestões: leia em voz alta
+Formato: gravação da tela do app publicado, com a sua voz. O vídeo demonstra o programa, que é
+o formato de entrega escolhido (formato 2); a sua voz é a "narração real" que a etapa de
+refinamento criativo do enunciado pede. A meta de 3 a 5 minutos segue a sugestão do enunciado
+para vídeos. As falas abaixo são sugestões: leia em voz alta
 uma vez e ajuste para o seu jeito de falar. Não precisa decorar; pausas e pequenos tropeços são
 normais.
 
