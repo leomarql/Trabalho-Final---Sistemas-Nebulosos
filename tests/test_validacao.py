@@ -60,3 +60,33 @@ def test_simulador_explica_o_instante_com_a_ia():
     assert "<calculo>" in pedido and "indices_de_desempenho" in pedido and "IAE" in pedido
     reg = at.session_state["registro_ia"]
     assert reg[-1]["origem"] == "Simulador de controle" and reg[-1]["modelo"] == "falso-1"
+
+
+def _conjuntos_com_ia():
+    import streamlit as st
+
+    from tutor_fuzzy.llm.provedores import Provedor
+    from tutor_fuzzy.ui.ia import CHAVE_IA_DA_EXECUCAO
+
+    class Falso(Provedor):
+        nome, modelo = "Falso", "falso-1"
+
+        def responder(self, sistema, mensagens, max_tokens=2000):
+            st.session_state.pedido = mensagens[-1]["content"]
+            yield "Em x = 4 o grau é 0,667, e o α-corte em 0,5 vai de 3,5 a 6,5."
+
+    st.session_state[CHAVE_IA_DA_EXECUCAO] = (Falso(), "iniciante")
+    exec(open("paginas/conjuntos.py", encoding="utf-8").read(), {"__name__": "__main__"})
+
+
+def test_conjuntos_explica_a_funcao_com_a_ia():
+    at = AppTest.from_function(_conjuntos_com_ia, default_timeout=60).run()
+    assert not at.exception, [e.value for e in at.exception]
+    botao = next(b for b in at.button if b.label.startswith("Explicar esta função"))
+    botao.click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    pedido = at.session_state["pedido"]
+    assert "<calculo>" in pedido and "grau_em_x" in pedido and "alfa_corte" in pedido
+    assert not at.warning  # todos os números citados vêm do cálculo
+    reg = at.session_state["registro_ia"]
+    assert reg[-1]["origem"] == "Conjuntos nebulosos" and reg[-1]["modelo"] == "falso-1"

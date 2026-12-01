@@ -4,11 +4,15 @@ import streamlit as st
 
 from tutor_fuzzy.explicacao import explicar_pertinencia
 from tutor_fuzzy.explicacao.formato import num
+from tutor_fuzzy.llm import prompts
+from tutor_fuzzy.llm.provedores import ProvedorOffline
 from tutor_fuzzy.nucleo import operadores as op
 from tutor_fuzzy.nucleo.pertinencia import TIPOS, FuncaoPertinencia
 from tutor_fuzzy.ui import graficos as gr
+from tutor_fuzzy.ui.ia import explicar_rastro, ia_da_pagina
 
 st.title("Conjuntos nebulosos")
+provedor, nivel_ia = ia_da_pagina()
 
 X = np.linspace(0, 10, 1001)
 PASSO = X[1] - X[0]
@@ -90,6 +94,35 @@ with aba1:
     if mf.tipo in ("gaussmf", "gbellmf", "sigmf"):
         st.caption("Gaussiana, sino e sigmoide nunca chegam exatamente a zero; o suporte "
                    "mostrado é o que aparece dentro do universo amostrado.")
+
+    # ----------------------------------------------------------------------- explicação por IA
+    st.subheader("Explicação da IA")
+    if isinstance(provedor, ProvedorOffline):
+        st.caption("A explicação acima é montada pelo próprio programa. Para uma explicação escrita "
+                   "por um modelo de linguagem, escolha um provedor na barra lateral.")
+    else:
+        dados_mf = {
+            "funcao": TIPOS[mf.tipo].nome, "tipo": mf.tipo,
+            "parametros": dict(zip(TIPOS[mf.tipo].parametros, [round(v, 4) for v in mf.params])),
+            "universo": [0, 10], "x": round(x0, 4), "grau_em_x": round(g, 4), "alfa": round(alfa, 4),
+            "alfa_corte": fmt_int(op.alfa_corte(X, mu, alfa)),
+            "altura": round(op.altura(mu), 4), "normal": op.eh_normal(mu),
+            "convexo": op.eh_convexo(mu), "suporte": fmt_int(op.suporte(X, mu), aberto=True),
+            "nucleo": fmt_int(op.nucleo(X, mu)),
+            "explicacao_do_programa": explicar_pertinencia(mf.tipo, mf.params, x0, g),
+        }
+        chave_mf = repr(sorted(dados_mf.items())) + provedor.nome + nivel_ia
+        if st.button(f"Explicar esta função com {provedor.nome}"):
+            with st.container(border=True):
+                texto = explicar_rastro(
+                    provedor, dados_mf, nivel_ia, pedido=prompts.pedido_explicacao_pertinencia(dados_mf),
+                    origem="Conjuntos nebulosos",
+                    descricao=f"Explicar a função {TIPOS[mf.tipo].nome.lower()} em x = {num(x0)}")
+            if texto:
+                st.session_state["exp_ia_mf"] = (chave_mf, texto)
+        elif st.session_state.get("exp_ia_mf", (None,))[0] == chave_mf:
+            with st.container(border=True):
+                st.markdown(st.session_state["exp_ia_mf"][1])
 
 # --------------------------------------------------------------------------- 2
 with aba2:

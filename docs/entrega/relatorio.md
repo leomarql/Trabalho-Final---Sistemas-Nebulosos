@@ -152,6 +152,7 @@ pedia ajustes. Os testes automáticos foram escritos junto com cada módulo.
 
 | Onde | O que a IA faz | Controle de precisão |
 |---|---|---|
+| Conjuntos nebulosos | explica a função de pertinência montada pelo aluno: grau no ponto, altura, suporte, núcleo e α-corte | recebe os valores calculados; verificador de números |
 | Inferência passo a passo | explica o caso que o aluno montou, no nível escolhido | recebe o rastro; verificador de números |
 | Simulador de controle | explica o instante escolhido (erro, regras ativas, ação) | idem |
 | Tutor e chat flutuante | responde dúvidas livres, sabendo em que página o aluno está | base de conhecimento conferida; verificador |
@@ -165,7 +166,7 @@ pedia ajustes. Os testes automáticos foram escritos junto com cada módulo.
 
 ## 6.1 Checkpoints críticos do cálculo
 
-São **256 testes automáticos** (`pytest`), organizados em 29 grupos de checkpoints descritos em
+São **257 testes automáticos** (`pytest`), organizados em 29 grupos de checkpoints descritos em
 `docs/checkpoints.md`. Eles comparam o cálculo com contas à mão, com o exercício de inferência
 dos slides, com resultados analíticos, com o código e os resultados do EC3 e com o scikit-fuzzy
 (diferença menor que $10^{-12}$ nas funções de pertinência e menor que 0,002 na
@@ -281,7 +282,7 @@ metas de cada fase foram calibradas por simulação e são conferidas em `tests/
 
 | Critério | Peso | Como o trabalho responde |
 |---|---|---|
-| Precisão técnica | 40% | o programa calcula e a IA só explica; 256 testes contra fontes (slides, livro, EC3, scikit-fuzzy); verificador de números em todo texto; validação humana registrada |
+| Precisão técnica | 40% | o programa calcula e a IA só explica; 257 testes contra fontes (slides, livro, EC3, scikit-fuzzy); verificador de números em todo texto; validação humana registrada |
 | Inovação pedagógica | 30% | explicação do caso que o próprio aluno montou, no nível escolhido; IA que gera exemplos validados pelo programa; quiz com valores sorteados; jogo em que o aluno escreve as regras |
 | Qualidade técnica | 20% | app publicado e gratuito; funciona sem chave; provedores trocáveis com reserva e limite de tempo; testes automáticos |
 | Engajamento | 10% | experimentação imediata com gráficos interativos; jogo com narrativa (a caixa d'água de Vila Nebulosa), fases e estrelas; chat em todas as páginas; vídeo narrado |
@@ -342,7 +343,7 @@ git clone https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos
 cd Trabalho-Final---Sistemas-Nebulosos
 pip install -r requirements.txt
 streamlit run app.py          # o app abre em http://localhost:8501
-pip install -r requirements-dev.txt && pytest   # 256 testes
+pip install -r requirements-dev.txt && pytest   # 257 testes
 ```
 
 Para usar o Gemini, crie uma chave gratuita no Google AI Studio e cole-a na barra lateral, ou
