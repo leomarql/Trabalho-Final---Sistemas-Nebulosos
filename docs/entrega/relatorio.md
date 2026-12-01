@@ -99,9 +99,9 @@ $$u(k) = u(k-1) + k_s \cdot \mathrm{FLC}\big(k_e\, e(k),\; k_d\, \Delta e(k)\big
 
 com erro $e = r - y$, variação $\Delta e(k) = e(k) - e(k-1)$ e uma tabela de 3 × 3 regras
 (N, Z, P) com cinco ações de válvula. O incremento dá ação integral (erro nulo em regime), e o
-$\Delta e$ antecipa a chegada ao ponto, como a ação derivativa. O processo do EC3
-($y = 20(u - u^3)$, segunda ordem) também está disponível, com os mesmos ganhos e o mesmo IAE
-encontrados naquele exercício.
+$\Delta e$ antecipa a chegada ao ponto, como a ação derivativa. O processo não linear de
+segunda ordem do EC3 (em regime, $y = 20(u - u^3)$) também está disponível, com os mesmos ganhos e
+o mesmo IAE encontrados naquele exercício.
 
 **Exemplos práticos coletados:** gorjeta, climatização (Mamdani e Sugeno), tanque de nível,
 controlador do EC3 e seis aplicações reais com referência: Mamdani e Assilian (1975), forno de
@@ -348,7 +348,7 @@ crie `.streamlit/secrets.toml` com `GEMINI_API_KEY = "..."` (ver `docs/configura
 # Apêndice B. Declaração de uso de IA
 
 O tema do trabalho exige IA generativa. O código do app foi desenvolvido com o auxílio do Claude
-Code (Anthropic), e este relatório partiu de um rascunho gerado pela mesma ferramenta, revisado e
-completado pelo autor. As respostas mostradas no app vêm do Gemini (Google) ou do modo offline.
+Code (Anthropic), e este relatório e o roteiro do vídeo partiram de rascunhos gerados pela mesma
+ferramenta, revisados e completados pelo autor. As respostas mostradas no app vêm do Gemini (Google) ou do modo offline.
 A escolha do tema e dos conceitos, a validação do conteúdo, a narração do vídeo e a revisão final
 são do autor.
