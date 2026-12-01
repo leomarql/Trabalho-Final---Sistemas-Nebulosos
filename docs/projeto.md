@@ -2,8 +2,9 @@
 
 Enunciado: "Professor de IA: Sistemas Fuzzy Explicados por Inteligência Artificial
 Generativa" (prof. Walmir Caminhas). Formato escolhido: **programa computacional interativo**
-(formato 2), combinado com um **vídeo** de demonstração narrado pelo autor (formato 1), e com
-um **jogo** como módulo do programa (formato 4, página Desafio do controlador).
+(formato 2), com um **jogo** como módulo do programa (página Desafio do controlador). Um
+**vídeo** narrado pelo autor demonstra o programa: é a "narração real" da etapa de refinamento
+criativo, não um segundo formato.
 
 ## Os quatro temas do objetivo
 

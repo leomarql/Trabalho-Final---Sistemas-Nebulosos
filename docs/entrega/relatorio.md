@@ -17,9 +17,12 @@ acessível e interativa, conjuntos nebulosos, sistemas nebulosos, controle nebul
 práticas. Os critérios são precisão técnica (40%), inovação pedagógica (30%), qualidade técnica
 (20%) e engajamento (10%).
 
-O **Tutor Fuzzy** é um programa interativo em Python e Streamlit (formato 2 do enunciado),
-combinado com um vídeo de demonstração narrado pelo autor (formato 1). O programa também traz
-um jogo educativo, o *Desafio do controlador* (formato 4), como um dos seus módulos.
+O **Tutor Fuzzy** é um programa interativo em Python e Streamlit, o formato 2 do enunciado,
+que é o formato de entrega escolhido. Dentro do programa, a IA generativa explica os cálculos,
+responde dúvidas, gera exemplos e comenta erros. O programa também traz um jogo educativo, o
+*Desafio do controlador*, como um dos seus módulos. Um vídeo curto, narrado pelo autor, demonstra
+o programa; ele não é um segundo formato, e sim o elemento humano ("narração real") que a etapa
+de refinamento criativo pede.
 
 A decisão de projeto que orienta todo o trabalho é: **o programa calcula e a IA explica.**
 Modelos de linguagem escrevem bem, mas erram contas e inventam valores com confiança. Como a
