@@ -169,6 +169,21 @@ _NAO_TEXTO = ("tts", "image", "live", "embedding", "robotics", "transcribe", "au
               "computer-use", "omni", "banana")
 
 
+LIMITE_SAIDA_GEMINI = 8192
+
+
+def _atingiu_limite(parte) -> bool:
+    """True se o Gemini avisou que parou por limite de tokens (finish_reason MAX_TOKENS)."""
+    try:
+        for c in getattr(parte, "candidates", None) or []:
+            motivo = getattr(c, "finish_reason", None)
+            if motivo is not None and "MAX_TOKENS" in str(getattr(motivo, "name", motivo)):
+                return True
+    except Exception:
+        pass
+    return False
+
+
 @dataclass
 class ProvedorGemini(Provedor):
     chave: str | None = None
@@ -230,7 +245,11 @@ class ProvedorGemini(Provedor):
         client = self._cliente()
         conteudo = [types.Content(role="model" if m["role"] == "assistant" else "user",
                                   parts=[types.Part(text=m["content"])]) for m in mensagens]
-        config = types.GenerateContentConfig(system_instruction=sistema, max_output_tokens=max_tokens)
+        # Nos Gemini 3.x o limite de saída inclui os tokens de "raciocínio" interno do modelo. Com
+        # 2.000, as explicações de um cálculo (prompt grande, mais raciocínio) eram cortadas no
+        # meio. Por isso o piso é bem maior; o texto visível continua curto pelo prompt.
+        config = types.GenerateContentConfig(system_instruction=sistema,
+                                             max_output_tokens=max(max_tokens, LIMITE_SAIDA_GEMINI))
         candidatos = [self.modelo] + ([m for m in MODELOS_GEMINI if m != self.modelo] if self.reserva else [])
         falhas: list[str] = []
         self.modelo_usado = None
@@ -244,6 +263,7 @@ class ProvedorGemini(Provedor):
                                 f"Tentando o {modelo}...")
                 produziu = False
                 try:
+                    cortada = False
                     for parte in client.models.generate_content_stream(model=modelo, contents=conteudo,
                                                                        config=config):
                         if parte.text:
@@ -251,7 +271,11 @@ class ProvedorGemini(Provedor):
                                 self._aviso("")
                             produziu = True
                             yield parte.text
+                        cortada = cortada or _atingiu_limite(parte)
                     self.modelo_usado = modelo
+                    if cortada and produziu:
+                        yield ("\n\n*(A resposta chegou ao limite de tamanho do modelo e foi cortada "
+                               "aqui. Peça de novo ou faça uma pergunta mais específica.)*")
                     return
                 except ErroProvedor:
                     raise
