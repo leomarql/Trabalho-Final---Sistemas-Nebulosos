@@ -7,7 +7,7 @@ normais.
 
 ## Antes de gravar (10 min)
 
-1. Abra o **app publicado** (não o local) numa janela do navegador em tela cheia, com zoom de
+1. Abra o **app publicado**, <https://tutor-fuzzy-ufmg.streamlit.app/> (não o local), numa janela do navegador em tela cheia, com zoom de
    110% a 125% (Ctrl + `+`) para o texto ficar legível no vídeo.
 2. Confira na barra lateral: **Provedor: Gemini (Google)**, nível **iniciante**.
 3. Faça um "aquecimento" que não entra no vídeo: uma pergunta no Tutor, para o app acordar e a
@@ -35,8 +35,33 @@ normais.
 1. Corte o começo e o fim no Clipchamp e exporte em 1080p.
 2. Publique no YouTube como **Não listado** (ou no Google Drive com "qualquer pessoa com o link
    pode ver") e copie o link.
-3. Na descrição do vídeo, ponha o link do app e do repositório.
+3. Na descrição do vídeo, cole o texto da seção "Descrição do vídeo", logo abaixo.
 4. Cole o link do vídeo no README (seção "App publicado") e no relatório (Seção 1).
+
+## Descrição do vídeo (copiar e colar)
+
+```text
+Tutor Fuzzy: sistemas nebulosos explicados com IA generativa
+Trabalho final de Sistemas Nebulosos (UFMG), tema "Professor de IA".
+
+O programa faz todas as contas (pertinência, inferência Mamdani e Sugeno, defuzzificação e
+simulação de controle) e a IA generativa (Gemini) só explica os números calculados, que são
+conferidos por um verificador automático.
+
+App: https://tutor-fuzzy-ufmg.streamlit.app/
+Código: https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos
+
+0:00 Apresentação
+0:25 Conjuntos nebulosos
+1:05 Inferência passo a passo e explicação pela IA
+2:00 Simulador de controle
+2:45 Jogo: Desafio do controlador
+3:30 Tutor (chat) e Validação da IA
+4:05 Quiz, gerador de exemplos e encerramento
+```
+
+Se o tempo das cenas mudar na gravação, ajuste os minutos da lista (o YouTube transforma essas
+linhas em capítulos clicáveis; a primeira precisa ser 0:00).
 
 ## Se algo der errado durante a gravação
 

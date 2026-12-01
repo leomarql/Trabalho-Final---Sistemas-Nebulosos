@@ -11,7 +11,7 @@ aponta qualquer número citado que o programa não tenha calculado.
 
 ## App publicado
 
-**Link:** _(preencher depois da publicação: `https://<nome>.streamlit.app`)_
+**Link:** <https://tutor-fuzzy-ufmg.streamlit.app/>
 
 Vídeo de demonstração: _(preencher: link do vídeo)_
 

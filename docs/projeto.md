@@ -91,7 +91,7 @@ e comenta os erros do Quiz.
 
 | Item | Responsável | Data prevista |
 |---|---|---|
-| Publicação no Streamlit Cloud ([publicar.md](publicar.md)) | autor | 30/11 à noite |
+| ~~Publicação no Streamlit Cloud~~: feita, <https://tutor-fuzzy-ufmg.streamlit.app/> | autor | 01/12 |
 | Validação humana de 5 a 10 respostas da IA na página Validação | autor | 30/11 à noite |
 | Vídeo narrado ([roteiro](entrega/roteiro_video.md)) | autor | 30/11 à noite |
 | Relatório ([rascunho](entrega/relatorio.md)): completar os trechos marcados | autor | 30/11 à noite |
