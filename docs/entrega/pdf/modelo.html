@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="$lang$">
+<head>
+<meta charset="utf-8">
+<title>$title$</title>
+$for(css)$
+<link rel="stylesheet" href="$css$">
+$endfor$
+</head>
+<body>
+<section class="capa">
+  <div class="capa-topo">
+    <p class="instituicao">$instituicao$</p>
+    <p>Disciplina: $disciplina$</p>
+    <p>$professor$</p>
+  </div>
+  <div class="capa-titulo">
+    <h1 class="titulo">$title$</h1>
+$if(subtitle)$
+    <p class="subtitulo">$subtitle$</p>
+$endif$
+  </div>
+  <div class="capa-autor">
+    <p class="autor">$for(author)$$author$$sep$, $endfor$</p>
+$if(matricula)$
+    <p>Matrícula $matricula$</p>
+$endif$
+  </div>
+  <div class="capa-rodape">
+    <p>$local$</p>
+    <p>$date$</p>
+  </div>
+</section>
+$if(toc)$
+<nav id="TOC" class="sumario">
+  <h1 class="sumario-titulo">Sumário</h1>
+$table-of-contents$
+</nav>
+$endif$
+<main class="texto">
+$body$
+</main>
+</body>
+</html>

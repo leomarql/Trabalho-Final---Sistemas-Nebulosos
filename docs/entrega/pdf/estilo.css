@@ -1,29 +1,56 @@
-/* Estilo do relatório em PDF (pandoc -> HTML -> Chromium). */
-@page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+/* Estilo do relatório em PDF (pandoc -> HTML -> Chromium), em formato de artigo:
+   capa, sumário e texto; referências e apêndices começam em página nova. */
+@page { size: A4; margin: 22mm 20mm 20mm 20mm;
+        @bottom-center { content: counter(page); font-family: sans-serif; font-size: 8.5pt;
+                         color: #555; } }
+@page :first { @bottom-center { content: none; } }
 body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.5;
        color: #1d1d1d; max-width: none; margin: 0; }
-header#title-block-header { text-align: center; margin-bottom: 18pt; }
-h1.title { font-size: 21pt; margin: 0 0 4pt; line-height: 1.25; }
-p.subtitle { font-size: 12pt; color: #555; margin: 0 0 8pt; padding-bottom: 6pt;
-             border-bottom: 1px solid #ccc; }
-p.author, p.date { margin: 2pt 0; font-size: 10pt; }
+main.texto p, main.texto li { text-align: justify; hyphens: auto; }
+
+/* capa */
+.capa { height: 250mm; display: flex; flex-direction: column; justify-content: space-between;
+        text-align: center; break-after: page; }
+.capa p { margin: 2pt 0; }
+.capa-topo { font-size: 11.5pt; text-transform: none; }
+.capa-topo .instituicao { font-weight: bold; font-size: 13pt; text-transform: uppercase;
+                          letter-spacing: 0.5pt; }
+.capa-titulo .titulo { font-size: 23pt; line-height: 1.25; border: none; margin: 0 0 10pt; }
+.capa-titulo .subtitulo { font-size: 12.5pt; color: #444; }
+.capa-autor .autor { font-size: 13pt; font-weight: bold; }
+.capa-rodape { font-size: 11pt; }
+
+/* sumário */
+nav.sumario { break-after: page; }
+.sumario-titulo { text-align: center; border: none; }
+nav.sumario ul { list-style: none; padding-left: 0; margin: 0; }
+nav.sumario ul ul { padding-left: 16pt; }
+nav.sumario li { margin: 3pt 0; }
+nav.sumario > ul > li > a { font-weight: bold; }
+nav.sumario a { color: #1d1d1d; display: flex; word-break: normal; }
+nav.sumario a::after { content: ""; flex: 1; border-bottom: 1px dotted #999; margin: 0 4pt 4pt; }
+nav.sumario a .pag { order: 2; }
+
+/* texto */
 h1 { font-size: 15pt; border-bottom: 1px solid #ccc; padding-bottom: 3pt; margin-top: 20pt; }
 h2 { font-size: 12.5pt; margin-top: 14pt; }
-h1, h2, h3 { break-after: avoid; }
+h1, h2, h3 { break-after: avoid; text-align: left; }
+main.texto > h1:first-child, main.texto > section:first-child > h1 { margin-top: 0; }
+.nova-pagina { break-before: page; margin-top: 0; }
 blockquote { background: #fff8e1; border-left: 4px solid #f2b705; margin: 10pt 0;
              padding: 6pt 12pt; }
 mark { background: #fff3a6; padding: 0 2pt; }
 table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 8pt 0;
         break-inside: auto; }
-th, td { border: 1px solid #cfd6e0; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th, td { border: 1px solid #cfd6e0; padding: 3pt 5pt; vertical-align: top; text-align: left !important; }
 th { background: #eef2f8; }
 tr { break-inside: avoid; }
 figure { margin: 10pt 0; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; max-height: 105mm; border: 1px solid #ddd; }
-figcaption { font-size: 9pt; color: #444; margin-top: 4pt; }
+figcaption { font-size: 9pt; color: #444; margin-top: 4pt; text-align: center !important; }
 code { font-size: 8.8pt; background: #f4f4f4; padding: 0 2pt; }
 pre { background: #f4f4f4; padding: 6pt 8pt; font-size: 8.5pt; white-space: pre-wrap; }
 a { color: #1a5fb4; text-decoration: none; word-break: break-all; }
 math[display="block"] { margin: 6pt 0; }
-@page { @bottom-center { content: "Tutor Fuzzy · " counter(page) " / " counter(pages);
-                         font-family: sans-serif; font-size: 8pt; color: #555; } }
+.capa .capa-titulo .titulo { text-align: center; }
+#referências + ol li, #referencias + ol li { text-align: left; }
