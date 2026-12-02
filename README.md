@@ -2,7 +2,7 @@
 
 **Sistemas nebulosos explicados com IA generativa.** Trabalho final da disciplina
 Sistemas Nebulosos (UFMG), tema "Professor de IA". Formato escolhido: programa interativo,
-acompanhado de um vídeo curto de demonstração.
+acompanhado de um vídeo de demonstração narrado pelo autor.
 
 A ideia central: **o programa calcula e a IA explica.** Toda conta (pertinência, operadores,
 inferência, defuzzificação, simulação) é feita por código testado. O texto, gerado offline ou
@@ -13,7 +13,7 @@ aponta qualquer número citado que o programa não tenha calculado.
 
 **Link:** <https://tutor-fuzzy-ufmg.streamlit.app/>
 
-Vídeo de demonstração: _(preencher: link do vídeo)_
+Vídeo de demonstração (7 min 30 s): <https://youtu.be/RpNpgKihbyE>
 
 ## Como executar
 
