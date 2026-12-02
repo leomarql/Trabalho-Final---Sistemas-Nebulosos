@@ -1,12 +1,12 @@
 # Roteiro do vídeo de demonstração (planejado para cerca de 4 min 30 s)
 
-> **Vídeo gravado:** <https://youtu.be/RpNpgKihbyE> (7 min 30 s).
+> **Vídeo gravado:** <https://youtu.be/RpNpgKihbyE> (7 min 28 s).
 
 Formato: gravação da tela do app publicado, com a sua voz. O vídeo demonstra o programa, que é
 o formato de entrega escolhido (formato 2); a sua voz é a "narração real" que a etapa de
 refinamento criativo do enunciado pede. O roteiro mirava os 3 a 5 minutos que o enunciado sugere
 para o formato de vídeo; como aqui o vídeo é a demonstração do programa, a versão gravada ficou com
-7 min 30 s. As falas abaixo são sugestões: leia em voz alta
+7 min 28 s. As falas abaixo são sugestões: leia em voz alta
 uma vez e ajuste para o seu jeito de falar. Não precisa decorar; pausas e pequenos tropeços são
 normais.
 

@@ -35,7 +35,7 @@ práticas. Os critérios são precisão técnica (40%), inovação pedagógica (
 O **Tutor Fuzzy** é um programa interativo em Python e Streamlit, o formato 2 do enunciado,
 que é o formato de entrega escolhido. Dentro do programa, a IA generativa explica os cálculos,
 responde dúvidas, gera exemplos e comenta erros. O programa também traz um jogo educativo, o
-*Desafio do controlador*, como um dos seus módulos. Um vídeo de 7 min 30 s, narrado pelo autor, demonstra
+*Desafio do controlador*, como um dos seus módulos. Um vídeo de 7 min 28 s, narrado pelo autor, demonstra
 o programa; ele não é um segundo formato, e sim o elemento humano ("narração real") que a etapa
 de refinamento criativo pede.
 
@@ -51,7 +51,7 @@ citado no texto que o programa não tenha calculado.
 | Item | Endereço |
 |---|---|
 | App publicado | <https://tutor-fuzzy-ufmg.streamlit.app/> |
-| Vídeo de demonstração (7 min 30 s) | <https://youtu.be/RpNpgKihbyE> |
+| Vídeo de demonstração (7 min 28 s) | <https://youtu.be/RpNpgKihbyE> |
 | Código-fonte | <https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos> |
 
 # 2. Visão geral do Tutor Fuzzy
