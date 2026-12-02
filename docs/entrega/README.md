@@ -7,7 +7,7 @@
 | [../publicar.md](../publicar.md) | passo a passo da publicação no Streamlit Cloud | pronto |
 | `figuras/` | telas do app usadas no relatório | prontas |
 
-Para gerar o PDF de novo depois de editar o `relatorio.md` (precisa do pandoc e do Chrome, Edge
+Para gerar o PDF de novo (formato de artigo: capa, sumário com páginas, texto) depois de editar o `relatorio.md` (precisa do pandoc, do pdftotext e do Chrome, Edge
 ou Chromium; se o navegador não for achado, indique o executável na variável `CHROME`):
 
 ```bash

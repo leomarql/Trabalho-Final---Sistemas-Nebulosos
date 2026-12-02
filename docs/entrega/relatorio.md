@@ -1,10 +1,29 @@
 ---
 title: "Tutor Fuzzy: sistemas nebulosos explicados com IA generativa"
-subtitle: "Trabalho final de Sistemas Nebulosos (UFMG), tema \"Professor de IA\""
-author: "Leonardo Martins Marques Oliveira (matrícula 2021014392)"
+subtitle: "Trabalho final de Sistemas Nebulosos, tema \"Professor de IA\""
+author: "Leonardo Martins Marques Oliveira"
+matricula: "2021014392"
+instituicao: "Universidade Federal de Minas Gerais"
+disciplina: "Sistemas Nebulosos"
+professor: "Prof. Walmir Caminhas"
+local: "Belo Horizonte"
 date: "1º de dezembro de 2026"
 lang: pt-BR
 ---
+
+# Resumo {.unnumbered}
+
+Este artigo apresenta o **Tutor Fuzzy**, um programa interativo em Python e Streamlit que usa
+IA generativa para ensinar conjuntos nebulosos, sistemas de inferência, controle nebuloso e
+aplicações práticas. A decisão central é separar as tarefas: o programa faz todas as contas
+(pertinência, operadores, inferência Mamdani e Sugeno, defuzzificação e simulação) e o modelo de
+linguagem só explica os números calculados, que um verificador automático confere. A precisão foi
+validada por 257 testes automáticos, comparados com contas à mão, com os slides da disciplina, com o
+Exercício Computacional 3 e com o scikit-fuzzy, e pela conferência humana de oito respostas da IA:
+sete corretas e uma parcialmente correta. O app está publicado e inclui um jogo educativo com
+narrativa.
+
+**Palavras-chave:** lógica nebulosa; IA generativa; ensino; inferência de Mamdani; controle nebuloso.
 
 # 1. Introdução
 
@@ -306,7 +325,7 @@ cálculo em linguagem acessível, com os números conferidos. A combinação de 
 simulação, chat, quiz e jogo cobre os quatro temas do enunciado e cria pontes entre a teoria e
 a aprendizagem visual, a experimentação, as aplicações reais e a narrativa.
 
-# Referências
+# Referências {.nova-pagina}
 
 1. J.-S. R. Jang, C.-T. Sun e E. Mizutani. *Neuro-Fuzzy and Soft Computing: A Computational
    Approach to Learning and Machine Intelligence*. Prentice Hall, 1997.
@@ -328,7 +347,7 @@ a aprendizagem visual, a experimentação, as aplicações reais e a narrativa.
    doi:10.1016/S0019-9958(65)90241-X.
 9. J. Warner et al. scikit-fuzzy: fuzzy logic toolkit for SciPy. <https://github.com/scikit-fuzzy/scikit-fuzzy>.
 
-# Apêndice A. Como executar
+# Apêndice A. Como executar {.nova-pagina}
 
 O app está publicado em <https://tutor-fuzzy-ufmg.streamlit.app/> e não precisa de instalação. Para rodar localmente:
 
