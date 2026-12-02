@@ -1,14 +1,10 @@
 ---
 title: "Tutor Fuzzy: sistemas nebulosos explicados com IA generativa"
 subtitle: "Trabalho final de Sistemas Nebulosos (UFMG), tema \"Professor de IA\""
-author: "Leonardo <mark>[PREENCHER: nome completo e matrícula]</mark>"
+author: "Leonardo Martins Marques Oliveira (matrícula 2021014392)"
 date: "1º de dezembro de 2026"
 lang: pt-BR
 ---
-
-> **Trechos a completar pelo autor** aparecem destacados como <mark>[PREENCHER: ...]</mark>.
-> Faltam: nome e matrícula e o link do vídeo (e, se quiser, uma frase sua na conclusão).
-> Apague este aviso antes de entregar.
 
 # 1. Introdução
 
@@ -20,7 +16,7 @@ práticas. Os critérios são precisão técnica (40%), inovação pedagógica (
 O **Tutor Fuzzy** é um programa interativo em Python e Streamlit, o formato 2 do enunciado,
 que é o formato de entrega escolhido. Dentro do programa, a IA generativa explica os cálculos,
 responde dúvidas, gera exemplos e comenta erros. O programa também traz um jogo educativo, o
-*Desafio do controlador*, como um dos seus módulos. Um vídeo curto, narrado pelo autor, demonstra
+*Desafio do controlador*, como um dos seus módulos. Um vídeo de 7 min 30 s, narrado pelo autor, demonstra
 o programa; ele não é um segundo formato, e sim o elemento humano ("narração real") que a etapa
 de refinamento criativo pede.
 
@@ -36,7 +32,7 @@ citado no texto que o programa não tenha calculado.
 | Item | Endereço |
 |---|---|
 | App publicado | <https://tutor-fuzzy-ufmg.streamlit.app/> |
-| Vídeo de demonstração | <mark>[PREENCHER: link do vídeo]</mark> |
+| Vídeo de demonstração (7 min 30 s) | <https://youtu.be/RpNpgKihbyE> |
 | Código-fonte | <https://github.com/leomarql/Trabalho-Final---Sistemas-Nebulosos> |
 
 # 2. Visão geral do Tutor Fuzzy
@@ -309,8 +305,6 @@ da precisão: o aluno experimenta, o programa calcula e mostra cada passo, e a I
 cálculo em linguagem acessível, com os números conferidos. A combinação de visualização,
 simulação, chat, quiz e jogo cobre os quatro temas do enunciado e cria pontes entre a teoria e
 a aprendizagem visual, a experimentação, as aplicações reais e a narrativa.
-<mark>[PREENCHER (opcional): uma ou duas frases do autor sobre o que aprendeu ou o que mais o
-surpreendeu nas respostas da IA]</mark>
 
 # Referências
 
