@@ -13,7 +13,7 @@ aponta qualquer número citado que o programa não tenha calculado.
 
 **Link:** <https://tutor-fuzzy-ufmg.streamlit.app/>
 
-Vídeo de demonstração (7 min 30 s): <https://youtu.be/RpNpgKihbyE>
+Vídeo de demonstração (7 min 28 s): <https://youtu.be/RpNpgKihbyE>
 
 ## Como executar
 
